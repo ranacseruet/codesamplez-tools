@@ -76,7 +76,7 @@ jobs:
         # main publisher in ci.yml; keeping this job local avoids a second
         # canonical publisher and does not exercise Snap's hosted renderer.
         id: visual_capture
-        uses: ranacseruet/snapdrift/actions/capture@9ba041aa4f17dacf644deee0bc6c9e7f2d746b92 # v0.19.0
+        uses: ranacseruet/snapdrift/actions/capture@49cfae8a977464eae4940715f52d31ecdc399b89 # v0.20.0
         continue-on-error: true
         env:
           # Same per-viewport-group cap as publish-baseline in ci.yml. This job
