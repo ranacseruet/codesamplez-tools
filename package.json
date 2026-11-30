@@ -57,7 +57,7 @@
     "deploy:cloudfront-function": "node scripts/deploy-cloudfront-function.js"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@babel/core": "^8.1.3",
     "@babel/generator": "^8.0.6",
     "@babel/parser": "^8.0.6",
