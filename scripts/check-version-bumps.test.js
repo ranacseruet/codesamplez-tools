@@ -46,7 +46,10 @@ describe('check-version-bumps', () => {
             ['base64-converter/json-format-core.ts', true],
             ['base64-converter/images/foo.png', true],
             ['base64-converter/README.md', false],
+            ['base64-converter/script.test.js', false],
+            ['timestamp-converter/script.test.js', false],
             ['common/clipboard.ts', true],
+            ['common/Base64Codec.test.js', false],
             ['scripts/check-version-bumps.js', false],
             ['scripts/tool-release.js', false],
             ['.github/workflows/ci.yml', false],
@@ -283,6 +286,15 @@ describe('check-version-bumps', () => {
                 });
 
                 expect(missing).toEqual(['diff-checker-tool', 'jwt-builder-tool', 'jwt-decoder-tool']);
+            });
+
+            it('demands nothing for a tool-local test file', () => {
+                const missing = findMissingBumps(['timestamp-converter/script.test.js', 'uuid-generator/script.test.js'], 'any-base', {
+                    workingVersions: versionsWith([]),
+                    readVersionAt: readVersionAtMergeBase
+                });
+
+                expect(missing).toEqual([]);
             });
 
             it('demands nothing when a common/ test file is deleted or renamed', () => {
