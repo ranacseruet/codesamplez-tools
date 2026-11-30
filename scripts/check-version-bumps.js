@@ -16,11 +16,15 @@ const DEPENDABOT_LOGIN = 'dependabot[bot]';
 const DEPENDENCY_MANIFEST_FILES = new Set(['package.json', 'package-lock.json']);
 const WORKFLOW_FILE_PATTERN = /^\.github\/workflows\/[^/]+\.ya?ml$/u;
 const NON_TOOL_DOC_EXTENSIONS = new Set(['.md', '.mdx', '.txt']);
+// Jest suites live next to the tool they cover, but they are not shipped.
+// Treating them as tool inputs would force a version and changelog bump,
+// and that changelog is prerendered into the tool page.
+const TEST_FILE_PATTERN = /\.test\.[cm]?[jt]sx?$/u;
 
 /**
  * Classifies whether a changed file can affect a tool's runtime output and
- * therefore demands a version bump. Changelog/doc edits, the checker itself,
- * and workflow files never demand one.
+ * therefore demands a version bump. Changelog/doc edits, test files, the
+ * checker itself, and workflow files never demand one.
  *
  * Tool metadata files count when any field other than `version` changed:
  * title/description/publicPath edits prerender into the tool's HTML, so they
@@ -33,7 +37,8 @@ const NON_TOOL_DOC_EXTENSIONS = new Set(['.md', '.mdx', '.txt']);
 function demandsVersionBump(filePath, contentSnapshot = {}) {
     if (filePath === 'scripts/check-version-bumps.js'
         || filePath === 'scripts/tool-release.js'
-        || filePath.startsWith('.github/')) {
+        || filePath.startsWith('.github/')
+        || TEST_FILE_PATTERN.test(filePath)) {
         return false;
     }
 
