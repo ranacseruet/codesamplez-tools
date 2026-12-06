@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { render as preactRender } from 'preact';
+import { act } from 'preact/test-utils';
 
 const clearButtonInstances = [];
 
@@ -14,8 +15,9 @@ jest.mock('../common/app-shell/mountToolShell', () => ({
 
 jest.mock('../common/clear-button/ClearButton', () => ({
     __esModule: true,
-    default: jest.fn().mockImplementation(() => {
+    default: jest.fn().mockImplementation((element) => {
         const instance = {
+            element,
             updateVisibility: jest.fn(),
             disconnect: jest.fn()
         };
@@ -66,10 +68,12 @@ describe('UUID Generator runtime', () => {
         mount();
     });
 
-    afterEach(() => {
+    afterEach(async () => {
         const root = document.getElementById('uuid-generator-app');
         if (root) {
-            preactRender(null, root);
+            await act(() => {
+                preactRender(null, root);
+            });
         }
         document.body.innerHTML = '';
     });
@@ -380,11 +384,27 @@ describe('UUID Generator runtime', () => {
     });
 
     it('disconnects the clear button on unmount', async () => {
-        await flushEffects();
-        expect(ClearButton).toHaveBeenCalled();
+        // Same ordering as the timestamp-converter disconnect test: mount
+        // inside act() and assert on the validator field's own instance.
+        await act(() => {
+            preactRender(null, document.getElementById('uuid-generator-app'));
+        });
+        clearButtonInstances.length = 0;
+        ClearButton.mockClear();
 
-        preactRender(null, document.getElementById('uuid-generator-app'));
-        await flushEffects();
-        expect(clearButtonInstances.at(-1).disconnect).toHaveBeenCalled();
+        await act(() => {
+            mount();
+        });
+
+        const validateButton = clearButtonInstances
+            .filter((instance) => instance.element && instance.element.id === 'uuid-validate-input')
+            .at(-1);
+        expect(validateButton).toBeDefined();
+        expect(ClearButton).toHaveBeenCalledWith(document.getElementById('uuid-validate-input'));
+
+        await act(() => {
+            preactRender(null, document.getElementById('uuid-generator-app'));
+        });
+        expect(validateButton.disconnect).toHaveBeenCalledTimes(1);
     });
 });

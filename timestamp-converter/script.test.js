@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { render as preactRender } from 'preact';
+import { act } from 'preact/test-utils';
 
 const clearButtonInstances = [];
 
@@ -14,8 +15,9 @@ jest.mock('../common/app-shell/mountToolShell', () => ({
 
 jest.mock('../common/clear-button/ClearButton', () => ({
     __esModule: true,
-    default: jest.fn().mockImplementation(() => {
+    default: jest.fn().mockImplementation((element) => {
         const instance = {
+            element,
             updateVisibility: jest.fn(),
             disconnect: jest.fn()
         };
@@ -57,6 +59,10 @@ function unitGroup() {
     return document.querySelector('[aria-label="Timestamp unit"]');
 }
 
+function clearButtonsFor(elementId) {
+    return clearButtonInstances.filter((instance) => instance.element && instance.element.id === elementId);
+}
+
 describe('Unix Timestamp Converter runtime', () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -65,10 +71,12 @@ describe('Unix Timestamp Converter runtime', () => {
         mount();
     });
 
-    afterEach(() => {
+    afterEach(async () => {
         const root = document.getElementById('timestamp-converter-app');
         if (root) {
-            preactRender(null, root);
+            await act(() => {
+                preactRender(null, root);
+            });
         }
         document.body.innerHTML = '';
     });
@@ -437,17 +445,44 @@ describe('Unix Timestamp Converter runtime', () => {
     });
 
     it('disconnects the clear button on unmount and when the epoch field leaves', async () => {
-        await flushEffects();
-        expect(ClearButton).toHaveBeenCalled();
+        // beforeEach mounts outside act(), so its useEffect cleanup is still
+        // queued on Preact's after-paint timers. Unmount that tree, then mount
+        // inside act() so the epoch field's ClearButton exists before we
+        // capture it. A fixed sleep can resolve in the same timer turn as
+        // that nested setTimeout and observe disconnect() too early.
+        await act(() => {
+            preactRender(null, document.getElementById('timestamp-converter-app'));
+        });
+        clearButtonInstances.length = 0;
+        ClearButton.mockClear();
 
-        fireEvent.click(document.getElementById('tsc-mode-date'));
-        await flushEffects();
-        expect(clearButtonInstances.at(-1).disconnect).toHaveBeenCalled();
+        await act(() => {
+            mount();
+        });
 
-        fireEvent.click(document.getElementById('tsc-mode-epoch'));
-        await flushEffects();
-        preactRender(null, document.getElementById('timestamp-converter-app'));
-        await flushEffects();
-        expect(clearButtonInstances.at(-1).disconnect).toHaveBeenCalled();
+        const epochButton = clearButtonsFor('tsc-epoch').at(-1);
+        expect(epochButton).toBeDefined();
+        expect(document.getElementById('tsc-epoch')).not.toBeNull();
+
+        await act(() => {
+            fireEvent.click(document.getElementById('tsc-mode-date'));
+        });
+        expect(document.getElementById('tsc-epoch')).toBeNull();
+        expect(epochButton.disconnect).toHaveBeenCalledTimes(1);
+
+        await act(() => {
+            fireEvent.click(document.getElementById('tsc-mode-epoch'));
+        });
+        const restoredEpochButton = clearButtonsFor('tsc-epoch').at(-1);
+        expect(restoredEpochButton).toBeDefined();
+        expect(restoredEpochButton).not.toBe(epochButton);
+        expect(restoredEpochButton.disconnect).not.toHaveBeenCalled();
+        expect(document.getElementById('tsc-epoch')).not.toBeNull();
+
+        await act(() => {
+            preactRender(null, document.getElementById('timestamp-converter-app'));
+        });
+        expect(restoredEpochButton.disconnect).toHaveBeenCalledTimes(1);
+        expect(epochButton.disconnect).toHaveBeenCalledTimes(1);
     });
 });
