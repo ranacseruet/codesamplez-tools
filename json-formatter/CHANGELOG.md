@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.28] - 2026-12-07
+
+### JSON Formatter
+
+- Dev-only dependency security patches (cross-spawn 7.1.2, http-proxy-middleware 4.2.2, ws 8.23.1). Tool behavior is unchanged.
+
 ## [1.0.27] - 2026-11-26
 
 ### JSON Formatter

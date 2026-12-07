@@ -440,7 +440,7 @@ describe('tool document generation', () => {
         expect(tool.publicPath).toBe('/json-formatter/');
         expect(tool.title).toBe('JSON Formatter');
         expect(tool.seoTitle).toBe('JSON Formatter, Validator & Beautifier Online');
-        expect(tool.version).toBe('1.0.27');
+        expect(tool.version).toBe('1.0.28');
         expect(tool.description).toBe(description);
         expect(description.length).toBe(119);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);

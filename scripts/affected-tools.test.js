@@ -57,35 +57,35 @@ describe('tool metadata discovery', () => {
         sourceRoot: 'jwt-decoder',
         outputDir: 'jwt-decoder',
         outputPath: 'build/jwt-decoder',
-        version: '1.0.22'
+        version: '1.0.23'
       }),
       expect.objectContaining({
         id: 'js-minifier-tool',
-        version: '1.0.22',
+        version: '1.0.23',
         title: 'JavaScript Minifier',
         description: 'Minify or compress JavaScript online with this code minifier and see the size savings. It runs in your browser.'
       }),
       expect.objectContaining({
         id: 'css-minifier-tool',
-        version: '1.0.22',
+        version: '1.0.23',
         title: 'CSS Minifier',
         description: 'Minify CSS online in your browser and see the size savings. Comments and extra whitespace come out. Your stylesheet stays on this device.'
       }),
       expect.objectContaining({
         id: 'json-formatter-tool',
-        version: '1.0.27',
+        version: '1.0.28',
         title: 'JSON Formatter',
         description: 'Format and beautify JSON, validate it with the exact error line and column, and minify it. Input stays in your browser.'
       }),
       expect.objectContaining({
         id: 'base64-converter-tool',
-        version: '1.0.24',
+        version: '1.0.25',
         title: 'Base64 Converter',
         description: 'Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.'
       }),
       expect.objectContaining({
         id: 'uuid-generator-tool',
-        version: '1.0.2',
+        version: '1.0.3',
         title: 'UUID Generator',
         description: 'Generate UUID v4 and v7 online, one or in bulk, and validate a pasted UUID. Version, variant, and the v7 timestamp stay in your browser.'
       })
