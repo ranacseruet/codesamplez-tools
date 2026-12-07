@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dev-only dependency audit failures for `cross-spawn` (7.1.2),
+  `http-proxy-middleware` (4.2.2), and `ws` (8.23.1). These stay out of the
+  production bundle. Each tool's patch version records the lockfile change.
 - Dependabot pull requests that change only `package.json` and
   `package-lock.json` pass the tool version-bump gate without a hand-applied
   label. The skip is the `dependabot[bot]` author plus those files.
