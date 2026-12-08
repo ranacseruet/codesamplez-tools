@@ -65,12 +65,23 @@ describe('tool document generation', () => {
             '<section>After payload</section>'
         );
 
-        expect(html).toContain('<title>Diff Checker Online – Code &amp; Text Differences | CodeSamplez</title>');
-        expect(html).toContain('<meta name="description" content="Free online code difference checker. Paste or upload text, see highlighted changes side by side or unified, and download a .patch. Input stays in your browser.">');
+        const documentTitle = 'Diff Checker – Compare Code & Text Differences | CodeSamplez';
+        const description = 'Compare code and text online. See differences side by side or unified, and download a .patch. Free code difference checker in your browser.';
+
+        expect(documentTitle.length).toBeLessThanOrEqual(60);
+        expect(documentTitle).toContain('Compare Code');
+        expect(documentTitle).toContain('Differences');
+        expect(description.length).toBeLessThanOrEqual(160);
+        expect(description.toLowerCase()).toContain('compare code');
+        expect(description).toContain('code difference checker');
+        expect(description.startsWith('Compare code and text online')).toBe(true);
+        expect(html).toContain(`<title>${documentTitle.replace(/&/g, '&amp;')}</title>`);
+        expect(html).toContain(`<meta name="description" content="${description}">`);
         expect(html).toContain('<meta property="og:title" content="Diff Checker">');
         expect(html).toContain('<meta name="twitter:title" content="Diff Checker">');
-        expect(html).toContain('<meta property="og:description" content="Free online code difference checker. Paste or upload text, see highlighted changes side by side or unified, and download a .patch. Input stays in your browser.">');
-        expect(html).toContain('<meta name="twitter:description" content="Free online code difference checker. Paste or upload text, see highlighted changes side by side or unified, and download a .patch. Input stays in your browser.">');
+        expect(html).toContain(`<meta property="og:description" content="${description}">`);
+        expect(html).toContain(`<meta name="twitter:description" content="${description}">`);
+        expect(html).toContain(`"description":"${description}"`);
         expect(html).toContain(`<meta name="tool-version" content="${tool.version}">`);
         expect(html).toContain('<meta name="theme-color" content="#0b0b11">');
         expect(html).toMatch(/<html lang="en" data-theme="dark" data-build-commit="[0-9a-f]{40}">/);
@@ -129,7 +140,7 @@ describe('tool document generation', () => {
         expect(versionLineIndex).toBeLessThan(changelogIndex);
         expect(changelogIndex).toBeLessThan(afterShellIndex);
         expect(html).toContain('<h1 class="cst-shell__title">Diff Checker</h1>');
-        expect(html).toContain('<p class="cst-shell__description">Free online code difference checker. Paste or upload text, see highlighted changes side by side or unified, and download a .patch. Input stays in your browser.</p>');
+        expect(html).toContain(`<p class="cst-shell__description">${description}</p>`);
         expect(html).toContain('<main class="c-tool-page-main" aria-labelledby="diff-checker-app-workspace-heading">');
         expect(html).toContain('<h2 id="diff-checker-app-workspace-heading" class="u-visually-hidden">Diff Checker workspace</h2>');
         expect(html).toContain('<div class="c-tool-static-shell c-tool-static-shell--before"><section>Before payload</section></div>');

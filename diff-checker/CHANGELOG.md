@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.29] - 2026-12-08
+
+### Diff Checker
+
+- Search title and the subtitle under the heading now cover comparing code and text as well as differences. Highlighted changes, side-by-side or unified view, and .patch download are unchanged.
+
 ## [1.0.28] - 2026-12-07
 
 ### Diff Checker
