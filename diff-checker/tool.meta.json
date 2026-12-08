@@ -1,9 +1,9 @@
 {
   "id": "diff-checker-tool",
-  "version": "1.0.28",
+  "version": "1.0.29",
   "title": "Diff Checker",
-  "seoTitle": "Diff Checker Online – Code & Text Differences",
-  "description": "Free online code difference checker. Paste or upload text, see highlighted changes side by side or unified, and download a .patch. Input stays in your browser.",
+  "seoTitle": "Diff Checker – Compare Code & Text Differences",
+  "description": "Compare code and text online. See differences side by side or unified, and download a .patch. Free code difference checker in your browser.",
   "catalogGroupId": "text-analysis",
   "catalogOrder": 1,
   "indexDescription": "Compare two texts side by side and highlight the differences (diff). Perfect for comparing code snippets, configurations, or any text-based content.",
