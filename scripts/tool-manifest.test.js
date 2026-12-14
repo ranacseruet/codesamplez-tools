@@ -588,7 +588,14 @@ describe('tool-manifest', () => {
             description: 'Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.'
           }),
           expect.objectContaining({ id: 'jwt-decoder-tool', catalogOrder: 2 }),
-          expect.objectContaining({ id: 'jwt-builder-tool', catalogOrder: 3 }),
+          expect.objectContaining({
+            id: 'jwt-builder-tool',
+            catalogOrder: 3,
+            version: '1.0.25',
+            title: 'JWT Builder',
+            seoTitle: 'JWT Generator – Create JWT Tokens',
+            description: 'JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.'
+          }),
           expect.objectContaining({ id: 'qr-code-generator', catalogOrder: 4 }),
           expect.objectContaining({ id: 'data-format-converter', catalogOrder: 5 }),
           expect.objectContaining({

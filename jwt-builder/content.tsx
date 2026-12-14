@@ -97,6 +97,10 @@ export const FAQ_ITEMS: ToolFaqItem[] = [
         'The HS256 secret field accepts any non-empty string and does not enforce a minimum length. Generate fills a 32-character Base64URL test secret. The sample value your-jwt-secret-key is a placeholder, not a strong secret. For anything besides a local test, use a long random secret and do not reuse the placeholder.'
     ),
     createPlainTextFaqItem(
+        'How does the JWT secret generator work?',
+        'The button beside Shared Secret, labeled Generate a random secret key, is the JWT secret generator on this page. It fills a cryptographically random 32-character Base64URL test secret. HS256 signs that text as UTF-8 bytes and does not Base64-decode it. The field accepts any non-empty string and does not enforce a minimum length. The placeholder your-jwt-secret-key is not a strong secret. For anything besides a local test, use a long random secret and do not reuse the placeholder. RS256 does not use this button; it needs an unencrypted PKCS#8 or PKCS#1 RSA private key of 2048 bits or stronger.'
+    ),
+    createPlainTextFaqItem(
         'How do I set an expiration when I create a JWT token?',
         'Type an ISO 8601 time such as 2030-07-15T12:00:00Z in Expiration Time (exp), or a UNIX timestamp in seconds with at least 10 digits. The tool stores that as a number of seconds. The +1h, +24h, and +7d buttons set exp from the current time. Leave exp empty to omit it. A short number such as a year is rejected.'
     )
@@ -108,9 +112,9 @@ export function JwtBuilderIntro(): JSX.Element {
             <div className="c-tool-article__content">
                 <h2 id="jwt-builder-intro-heading" className="c-tool-article__eyebrow">About This Tool</h2>
                 <p className="c-tool-article__lead">
-                    JWT Generator is a free browser-based tool to quickly create signed JSON Web Tokens. Enter your
-                    standard claims, add custom claims, choose HS256 or RS256, provide the matching signing key, and generate a JWT without
-                    writing code. Tool input is processed locally and is not uploaded.
+                    JWT Generator is a free JWT token generator that runs in your browser. Enter your
+                    standard claims, add custom claims, choose HS256 or RS256, provide the matching signing key, and create a signed token without
+                    writing code. The button beside Shared Secret is a JWT secret generator for HS256 tests. Tool input is processed locally and is not uploaded.
                 </p>
             </div>
         </section>
@@ -125,7 +129,7 @@ export function JwtBuilderArticle(): JSX.Element {
 
                 <ToolArticleSection id="jwt-builder-what-is-it" title="What is a JWT Generator?">
                     <p>
-                        A JWT generator is an online tool that creates JSON Web Tokens by combining token claims with a
+                        A JWT generator is an online tool that creates a JWT token by combining claims with a
                         signing secret or key. It saves developers from writing the signing logic manually and is
                         useful for testing auth flows, API integration, and local development.
                     </p>
@@ -162,6 +166,40 @@ export function JwtBuilderArticle(): JSX.Element {
                             Explore More Dev Tools
                         </a>
                     </div>
+                </ToolArticleSection>
+
+                <ToolArticleSection id="jwt-builder-secret-generator" title="JWT Secret Generator">
+                    <p>
+                        HS256 signs with the text in Shared Secret, read as UTF-8 bytes. The button beside that
+                        field, labeled Generate a random secret key, is the JWT secret generator on this page.
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>What it produces:</strong> a cryptographically random 32-character Base64URL
+                            test secret.
+                        </li>
+                        <li>
+                            <strong>How signing uses it:</strong> those characters are the HMAC key, as UTF-8 bytes.
+                            The tool does not Base64-decode the secret first.
+                        </li>
+                        <li>
+                            <strong>Length:</strong> the field accepts any non-empty string and does not enforce a
+                            minimum. The button fills 32 characters for a local test. That count is not a minimum
+                            you have to meet.
+                        </li>
+                        <li>
+                            <strong>Placeholder:</strong> Load Sample and the worked example set{' '}
+                            <code>your-jwt-secret-key</code>. That value is not a strong secret.
+                        </li>
+                        <li>
+                            <strong>Outside a local test:</strong> use a long random secret of your own and do not
+                            reuse the placeholder. Whoever verifies the token needs the same secret.
+                        </li>
+                        <li>
+                            <strong>RS256:</strong> this button does not apply. Paste an unencrypted PKCS#8 or PKCS#1
+                            RSA private key of 2048 bits or stronger.
+                        </li>
+                    </ul>
                 </ToolArticleSection>
 
                 <ToolArticleSection id="jwt-builder-how-to-use" title="How To Use The JWT Generator:">

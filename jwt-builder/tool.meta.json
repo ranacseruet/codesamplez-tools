@@ -1,9 +1,9 @@
 {
   "id": "jwt-builder-tool",
-  "version": "1.0.24",
+  "version": "1.0.25",
   "title": "JWT Builder",
-  "seoTitle": "JWT Generator – Create and Sign Online",
-  "description": "JWT Generator to create and sign JSON Web Tokens online. HS256 shared secrets or RS256 private keys, with claims and expiry, in your browser.",
+  "seoTitle": "JWT Generator – Create JWT Tokens",
+  "description": "JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.",
   "catalogGroupId": "encoders-decoders",
   "catalogOrder": 3,
   "indexDescription": "Create and sign JSON Web Tokens (JWT) with custom headers and payloads. Generate secure tokens with various signing algorithms and secret keys.",
