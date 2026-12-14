@@ -46,7 +46,7 @@ describe('jwt-builder content', () => {
 
         const lead = root!.querySelector('.c-tool-article__lead');
         expect(lead).not.toBeNull();
-        expect(lead!.textContent).toContain('JWT Generator is a free browser-based tool');
+        expect(lead!.textContent).toContain('JWT Generator is a free JWT token generator that runs in your browser');
         expect(lead!.textContent).toContain('Tool input is processed locally and is not uploaded.');
     });
 
@@ -58,6 +58,7 @@ describe('jwt-builder content', () => {
 
         expect(root!.querySelector('#jwt-builder-what-is-it')).not.toBeNull();
         expect(root!.querySelector('#jwt-builder-supported-features')).not.toBeNull();
+        expect(root!.querySelector('#jwt-builder-secret-generator')).not.toBeNull();
         expect(root!.querySelector('#jwt-builder-how-to-use')).not.toBeNull();
         expect(root!.querySelector('#jwt-builder-worked-example')).not.toBeNull();
         expect(root!.querySelector('#jwt-builder-code-snippets')).not.toBeNull();
@@ -113,7 +114,16 @@ describe('jwt-builder content', () => {
             'How do I create a JWT token online?',
             'Is it safe to generate a JWT in the browser?',
             'What shared-secret length should I use for HS256?',
+            'How does the JWT secret generator work?',
             'How do I set an expiration when I create a JWT token?'
         ]));
+
+        const secretSection = root!.querySelector('section[aria-labelledby="jwt-builder-secret-generator"]');
+        expect(secretSection).not.toBeNull();
+        expect(secretSection!.textContent).toContain('cryptographically random 32-character Base64URL');
+        expect(secretSection!.textContent).toContain('does not Base64-decode the secret first');
+        expect(secretSection!.textContent).toContain('does not enforce a');
+        expect(secretSection!.textContent).toContain('not a minimum you have to meet');
+        expect(secretSection!.textContent).toContain(WORKED_EXAMPLE_SECRET);
     });
 });

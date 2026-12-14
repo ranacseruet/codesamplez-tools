@@ -212,12 +212,15 @@ describe('generic tool prerender helpers', () => {
         expect(appMarkup).toContain('aria-describedby="jwt-builder-rs256-key-help jwt-builder-error-status"');
         // Article content is prerendered outside the app root (#327),
         // so the interactive bundle no longer carries the static tree.
-        expect(afterMarkup).toContain('JWT Generator is a free browser-based tool to quickly create signed JSON Web Tokens.');
+        const introCopy = 'JWT Generator is a free JWT token generator that runs in your browser.';
+        expect(afterMarkup).toContain(introCopy);
         // The invariant this migration exists for: the article tree must NOT
         // be in the hydrated app markup. Without this, re-adding <Intro/> to a
         // component passes every positive assertion.
-        expect(appMarkup).not.toContain('JWT Generator is a free browser-based tool to quickly create signed JSON Web Tokens.');
+        expect(appMarkup).not.toContain(introCopy);
         expect(afterMarkup).toContain('What is a JWT Generator?');
+        expect(afterMarkup).toContain('JWT Secret Generator');
+        expect(afterMarkup).toContain('How does the JWT secret generator work?');
         expect(afterMarkup).toContain('Worked Example: A Signed JSON Web Token');
         expect(afterMarkup).toContain('Generate a JWT in Code');
         expect(afterMarkup).toContain('Choosing Claims, Expiry, and a Signing Algorithm');

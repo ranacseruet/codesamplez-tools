@@ -619,7 +619,32 @@ describe('tool document generation', () => {
     });
 
     it('renders FAQPage structured data for jwt-builder', () => {
+        const { JSDOM } = require('jsdom');
         const html = generateToolDocument('jwt-builder-tool');
+        const tool = getToolById('jwt-builder-tool');
+        const document = new JSDOM(html).window.document;
+        const description = 'JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.';
+        const title = 'JWT Generator – Create JWT Tokens | CodeSamplez';
+
+        expect(document.title).toBe(title);
+        expect(title.length).toBeLessThanOrEqual(DOCUMENT_TITLE_MAX_LENGTH);
+        expect(document.title.endsWith(' | CodeSamplez')).toBe(true);
+        expect(document.querySelector('h1').textContent).toBe('JWT Builder');
+        expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/jwt-builder/'));
+        expect(tool.title).toBe('JWT Builder');
+        expect(tool.seoTitle).toBe('JWT Generator – Create JWT Tokens');
+        expect(tool.version).toBe('1.0.25');
+        expect(tool.description).toBe(description);
+        expect(description.length).toBeLessThanOrEqual(155);
+        expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
+        expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(description);
+        expect(document.querySelector('meta[property="og:title"]').getAttribute('content')).toBe('JWT Builder');
+        expect(document.querySelector('meta[name="twitter:title"]').getAttribute('content')).toBe('JWT Builder');
+        expect(document.querySelector('meta[property="og:description"]').getAttribute('content')).toBe(description);
+        expect(document.querySelector('meta[name="twitter:description"]').getAttribute('content')).toBe(description);
+        expect(html).toContain(`"description":${JSON.stringify(description)}`);
+        expect(html).toContain('id="jwt-builder-secret-generator"');
+        expect(html).toContain('JWT Secret Generator');
 
         expect(html).toContain('"@type":"FAQPage"');
         expect(html).toContain('"name":"Is this JWT generator free to use?"');
@@ -628,6 +653,9 @@ describe('tool document generation', () => {
         expect(html).toContain('"name":"How do I create a JWT token online?"');
         expect(html).toContain('"name":"Is it safe to generate a JWT in the browser?"');
         expect(html).toContain('"name":"What shared-secret length should I use for HS256?"');
+        expect(html).toContain('"name":"How does the JWT secret generator work?"');
+        expect(html).toContain('The button beside Shared Secret, labeled Generate a random secret key, is the JWT secret generator on this page.');
+        expect(html).toContain('It fills a cryptographically random 32-character Base64URL test secret.');
         expect(html).toContain('"name":"How do I set an expiration when I create a JWT token?"');
         expect(html).toContain('The tool supports HS256 with a shared secret and RS256 with an unencrypted PKCS#8 or PKCS#1 RSA private key that is 2048 bits or stronger.');
         expect(html).toContain('"acceptedAnswer":{"@type":"Answer","text":"Yes. The CodeSamplez JWT Generator is completely free to use and runs directly in your browser.');

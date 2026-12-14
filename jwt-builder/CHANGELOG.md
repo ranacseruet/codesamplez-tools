@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.25] - 2026-12-14
+
+### JWT Builder
+
+- Page title, description, and guide copy now describe this page as a JWT token generator and explain the built-in HS256 secret generator. Signing behavior is unchanged.
+
 ## [1.0.24] - 2026-12-07
 
 ### JWT Builder
