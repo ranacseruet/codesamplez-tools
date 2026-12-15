@@ -38,6 +38,7 @@ describe('data-format-converter content', () => {
         const lead = root!.querySelector('.c-tool-article__lead');
         expect(lead).not.toBeNull();
         expect(lead!.textContent).toContain('Online Data Format Converter Tool');
+        expect(lead!.textContent).toContain('JSON, XML, Properties and YAML');
     });
 
     it('renders the article with structured guide sections, links, and FAQs', () => {
@@ -65,5 +66,24 @@ describe('data-format-converter content', () => {
 
         const renderedFaqQuestions = root!.querySelectorAll('.c-tool-faq__item');
         expect(renderedFaqQuestions.length).toBe(FAQ_ITEMS.length);
+
+        const features = root!.querySelector('#data-format-converter-features')!.closest('section');
+        expect(features).not.toBeNull();
+        expect(features!.textContent).toContain('Convert between JSON, XML, YAML, and Java .properties');
+        expect(features!.textContent).toContain('Bidirectional conversion between all four formats');
+        expect(features!.textContent).toContain('db.host');
+        expect(features!.textContent).not.toContain('... and so on');
+        expect(features!.textContent).not.toContain('JSON XML conversion');
+
+        const limitations = root!.querySelector('#data-format-converter-limitations')!.closest('section');
+        expect(limitations!.textContent).toContain('items.0');
+        expect(limitations!.textContent).toContain('does not turn those keys back into nested objects');
+        expect(limitations!.textContent).not.toContain('can\'t be converted to properties properly');
+
+        const articleText = root!.textContent || '';
+        expect(articleText).not.toContain('invalid XML fix');
+        expect(articleText).not.toContain('XML converter');
+        expect(articleText).toContain('Invalid properties format');
+        expect(articleText).toContain('Java .properties');
     });
 });

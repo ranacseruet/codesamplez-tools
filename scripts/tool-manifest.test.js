@@ -597,7 +597,15 @@ describe('tool-manifest', () => {
             description: 'JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.'
           }),
           expect.objectContaining({ id: 'qr-code-generator', catalogOrder: 4 }),
-          expect.objectContaining({ id: 'data-format-converter', catalogOrder: 5 }),
+          expect.objectContaining({
+            id: 'data-format-converter',
+            catalogOrder: 5,
+            version: '1.0.24',
+            title: 'Data Format Converter',
+            seoTitle: 'Data Format Converter JSON XML YAML Properties',
+            description: 'Convert JSON, XML, YAML, and Java\u00a0.properties in your browser. Choose the source and target format, then convert. Your data is not uploaded.',
+            indexDescription: 'Convert between JSON, XML, and YAML formats with real-time conversion. Perfect for working with different API formats and configuration files.'
+          }),
           expect.objectContaining({
             id: 'uuid-generator-tool',
             catalogOrder: 6,
