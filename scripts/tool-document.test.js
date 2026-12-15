@@ -385,12 +385,48 @@ describe('tool document generation', () => {
     });
 
     it('renders FAQPage structured data for data-format-converter', () => {
+        const { JSDOM } = require('jsdom');
         const html = generateToolDocument('data-format-converter');
+        const tool = getToolById('data-format-converter');
+        const document = new JSDOM(html).window.document;
+        const description = 'Convert JSON, XML, YAML, and Java\u00a0.properties in your browser. Choose the source and target format, then convert. Your data is not uploaded.';
+        const title = 'Data Format Converter JSON XML YAML Properties | CodeSamplez';
+        const formatsAnswer = 'It converts between JSON, XML, YAML, and Java .properties. Choose the input format and the output format, then convert. Nested objects and arrays written to .properties become dotted keys such as db.host and items.0. Reading .properties does not rebuild that nesting.';
+        const errorAnswer = 'The converter checks the input against the format you selected and shows an inline message. It does not rewrite invalid XML or any other format. Empty input shows "Please enter some data to convert." Invalid data shows "Conversion failed:" and the parser message, such as "Invalid XML format", "Invalid YAML format", or "Invalid properties format".';
+
+        expect(document.title).toBe(title);
+        expect(title.length).toBe(60);
+        expect(document.title.length).toBeLessThanOrEqual(DOCUMENT_TITLE_MAX_LENGTH);
+        expect(document.title.endsWith(' | CodeSamplez')).toBe(true);
+        expect(document.querySelector('h1').textContent).toBe('Data Format Converter');
+        expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/data-format-converter/'));
+        expect(tool.title).toBe('Data Format Converter');
+        expect(tool.seoTitle).toBe('Data Format Converter JSON XML YAML Properties');
+        expect(tool.version).toBe('1.0.24');
+        expect(tool.description).toBe(description);
+        expect(description.length).toBeLessThanOrEqual(155);
+        expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
+        expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(description);
+        expect(document.querySelector('.cst-shell__description').textContent).toBe(description);
+        expect(document.querySelector('meta[property="og:title"]').getAttribute('content')).toBe('Data Format Converter');
+        expect(document.querySelector('meta[name="twitter:title"]').getAttribute('content')).toBe('Data Format Converter');
+        expect(document.querySelector('meta[property="og:description"]').getAttribute('content')).toBe(description);
+        expect(document.querySelector('meta[name="twitter:description"]').getAttribute('content')).toBe(description);
+        expect(html).toContain(`"description":${JSON.stringify(description)}`);
+        expect(tool.indexDescription).toBe('Convert between JSON, XML, and YAML formats with real-time conversion. Perfect for working with different API formats and configuration files.');
 
         expect(html).toContain('"@type":"FAQPage"');
         expect(html).toContain('"name":"Does the tool support batch conversion?"');
         expect(html).toContain('"name":"How secure is the online converter?"');
+        expect(html).toContain('"name":"What file formats can your tool convert between?"');
+        expect(html).toContain('"name":"How does the tool handle errors in input data?"');
+        expect(html).toContain(`"acceptedAnswer":{"@type":"Answer","text":${JSON.stringify(formatsAnswer)}`);
+        expect(html).toContain(`"acceptedAnswer":{"@type":"Answer","text":${JSON.stringify(errorAnswer)}`);
         expect(html).toContain('"acceptedAnswer":{"@type":"Answer","text":"Currently, our data format conversion tool focuses on single-file conversions');
+        expect(html).toContain('Convert between JSON, XML, YAML, and Java .properties');
+        expect(html).not.toContain('... and so on');
+        expect(html).not.toContain('invalid XML fix');
+        expect(html).not.toContain('XML converter');
         expect(html).toContain(`"isPartOf":{"@id":"${buildSiteHref('/data-format-converter/')}#webpage"}`);
     });
 

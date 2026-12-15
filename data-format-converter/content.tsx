@@ -22,11 +22,11 @@ export const FAQ_ITEMS: ToolFaqItem[] = [
     ),
     createPlainTextFaqItem(
         'What file formats can your tool convert between?',
-        'Our free online XML converter seamlessly transforms data between XML, YAML, and JSON formats, making it the go-to solution for developers and data enthusiasts. Whether you need a JSON to YAML conversion or XML to JSON conversion, our tool handles it all with ease.'
+        'It converts between JSON, XML, YAML, and Java .properties. Choose the input format and the output format, then convert. Nested objects and arrays written to .properties become dotted keys such as db.host and items.0. Reading .properties does not rebuild that nesting.'
     ),
     createPlainTextFaqItem(
         'How does the tool handle errors in input data?',
-        'Our invalid XML fix feature detects errors in your input and displays clear messages, guiding you to correct issues before conversion. This ensures smooth JSON to XML or YAML processing every time.'
+        'The converter checks the input against the format you selected and shows an inline message. It does not rewrite invalid XML or any other format. Empty input shows "Please enter some data to convert." Invalid data shows "Conversion failed:" and the parser message, such as "Invalid XML format", "Invalid YAML format", or "Invalid properties format".'
     ),
     createPlainTextFaqItem(
         'Can I use the tool for specific use cases?',
@@ -69,14 +69,12 @@ export function DataFormatConverterArticle(): JSX.Element {
                         <li>
                             <strong>Format Conversion</strong>
                             <ul>
-                                <li>Convert between JSON, XML, and YAML formats</li>
-                                <li>Bidirectional conversion between all supported formats</li>
-                                <li>JSON XML conversion</li>
-                                <li>JSON to YAML conversion</li>
-                                <li>XML to JSON conversion</li>
-                                <li>XML to YAML conversion</li>
-                                <li>... and so on</li>
-                                <li>Preserves data structure and hierarchy during conversion</li>
+                                <li>Convert between JSON, XML, YAML, and Java .properties</li>
+                                <li>Bidirectional conversion between all four formats</li>
+                                <li>
+                                    Preserves structure for JSON, XML, and YAML. Java .properties flattens nested
+                                    values to dotted keys such as <code>db.host</code>
+                                </li>
                             </ul>
                         </li>
                         <li>
@@ -226,7 +224,11 @@ city=New York`}</code></pre>
                         <li>
                             <strong>Properties specifics</strong>
                             <ul>
-                                <li>Data with more than a level deeper can&apos;t be converted to properties properly</li>
+                                <li>
+                                    Nested objects and arrays are written as dotted keys such as <code>db.host</code> and{' '}
+                                    <code>items.0</code>. Reading .properties does not turn those keys back into nested
+                                    objects.
+                                </li>
                             </ul>
                         </li>
                     </ol>

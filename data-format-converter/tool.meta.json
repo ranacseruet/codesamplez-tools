@@ -1,8 +1,9 @@
 {
   "id": "data-format-converter",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "title": "Data Format Converter",
-  "description": "Use our free online data format converter tool to convert between JSON, XML, and YAML data formats seamlessly. 100% client-side processing.",
+  "seoTitle": "Data Format Converter JSON XML YAML Properties",
+  "description": "Convert JSON, XML, YAML, and Java\u00a0.properties in your browser. Choose the source and target format, then convert. Your data is not uploaded.",
   "catalogGroupId": "encoders-decoders",
   "catalogOrder": 5,
   "indexDescription": "Convert between JSON, XML, and YAML formats with real-time conversion. Perfect for working with different API formats and configuration files.",

@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.24] - 2026-12-15
+
+### Data Format Converter
+
+- Page title, description, and guide copy now name JSON, XML, YAML, and Java .properties conversion. The properties note matches the dotted-key flattening the converter already does. Conversion behavior is unchanged.
+
 ## [1.0.23] - 2026-12-07
 
 ### Data Format Converter
