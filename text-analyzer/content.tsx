@@ -62,6 +62,22 @@ function createPlainTextFaqItem(question: string, answer: string): ToolFaqItem {
 
 export const FAQ_ITEMS: ToolFaqItem[] = [
     createPlainTextFaqItem(
+        'How do I analyze text online?',
+        'Paste, type, or upload a text file on this page. The text analyzer tool counts words, characters, sentences, paragraphs, and lines as you edit. It also reports keyword frequency, top keyword density, reading time, Flesch Reading Ease, and Flesch-Kincaid grade. The analysis runs in this browser.'
+    ),
+    createPlainTextFaqItem(
+        'How do I get a word count and character count?',
+        'Paste or type your text. Word Count and Character Count update immediately. Character Count includes spaces and punctuation. Word Count splits spaced text on whitespace, so state-of-the-art is one word. Chinese, Japanese kana, Thai, Khmer, Lao, and Myanmar text uses Intl.Segmenter when the browser provides it.'
+    ),
+    createPlainTextFaqItem(
+        'How does this text analyzer score readability?',
+        'Flesch Reading Ease and Flesch-Kincaid Grade use an English syllable estimate. Higher Reading Ease is easier to read. The grade is a U.S. school-grade estimate. Scores can sit above 100 or below 0. An em dash means no applicable English score was available. Treat the numbers as estimates for names, technical terms, and non-English text.'
+    ),
+    createPlainTextFaqItem(
+        'How are multi-word key phrases counted?',
+        'A key phrase is counted as its separate words. In "text analysis tool", text, analysis, and tool are three keywords. The analyzer does not score the phrase as one unit. English stop words stay in the word count and are left out of the keyword list.'
+    ),
+    createPlainTextFaqItem(
         'Is the Text Analyzer tool free to use?',
         'Yes. The CodeSamplez Text Analyzer is completely free to use. There are no fees or licenses required, and you do not need to sign up. Simply visit the tool page, paste your text, and get your analysis instantly.'
     ),
@@ -71,7 +87,7 @@ export const FAQ_ITEMS: ToolFaqItem[] = [
     ),
     createPlainTextFaqItem(
         'What\'s the difference between a text analyzer and a word counter?',
-        'A word counter typically counts the number of words, and often characters, in a text. A text analyzer provides a broader set of statistics. In addition to word count, the CodeSamplez Text Analyzer counts sentences and lines, estimates reading time, reports readability scores, and shows keyword density. In short, a text analyzer includes word counting as one of its features while giving you a more complete view of your text.'
+        'A word counter typically reports word count and often character count. A text analyzer provides a broader set of statistics. In addition to word and character counts, the CodeSamplez Text Analyzer counts sentences and lines, estimates reading time, reports readability scores, and shows keyword frequency and density. In short, a text analyzer includes word counting as one of its features while giving you a more complete view of your text.'
     ),
     createPlainTextFaqItem(
         'Does the Text Analyzer support multiple languages?',
@@ -101,12 +117,11 @@ export function TextAnalyzerIntro(): JSX.Element {
             <div className="c-tool-article__content">
                 <h2 id="text-analyzer-intro-heading" className="c-tool-article__eyebrow">About This Tool</h2>
                 <p className="c-tool-article__lead">
-                    The CodeSamplez Text Analyzer is a <strong>free online text analysis tool</strong> that instantly
-                    provides detailed statistics about your text. It counts <strong>characters</strong>,{' '}
-                    <strong>words</strong>, <strong>sentences</strong>, and <strong>paragraphs</strong>, and estimates{' '}
-                    <strong>reading time</strong>, <strong>readability</strong>, and <strong>keyword density</strong> in
-                    real time. This tool is ideal for students, writers, and anyone who needs to evaluate or monitor
-                    text length, structure, and clarity in a document.
+                    Analyze text online with this <strong>free text analyzer tool</strong>. Paste or type a draft to
+                    get a <strong>word count</strong>, <strong>character count</strong>, sentence count,{' '}
+                    <strong>keyword frequency</strong>, <strong>keyword density</strong>, and{' '}
+                    <strong>readability</strong> scores in this browser. Use it to check length, scan the words a
+                    page repeats, and see how easy the writing is to read.
                 </p>
             </div>
         </section>
@@ -122,11 +137,10 @@ export function TextAnalyzerArticle(): JSX.Element {
                 <ToolArticleSection id="what-is-text-analyzer" title="What is a Text Analyzer?">
                     <p>
                         A text analyzer is an <strong>online tool that examines written text and provides statistical insights</strong>{' '}
-                        about it. It can count elements like words, characters, sentences, paragraphs and more,
-                        helping users understand the structure and length of their content. In essence, it breaks down
-                        your text and delivers instant metrics, which is useful for editing, compliance with length
-                        guidelines, or improving writing clarity. Compare a revision with the{' '}
-                        <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a>, format embedded{' '}
+                        about it. It reports word count, character count, sentences, paragraphs, keyword frequency,
+                        and readability, helping users understand the structure and length of their content. Those
+                        metrics are useful for editing, length guidelines, and clearer writing. Compare a revision with
+                        the <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a>, format embedded{' '}
                         <a href={buildSiteHref('/json-formatter/')}>JSON snippets</a> before counting them, or turn a
                         short string into a <a href={buildSiteHref('/qr-code-generator/')}>QR code</a>.
                     </p>
@@ -179,10 +193,16 @@ export function TextAnalyzerArticle(): JSX.Element {
 
                 <ToolArticleSection id="text-analyzer-how-to-analyze" title="How to Analyze Text">
                     <p>
-                        Click <strong>Load Sample</strong>. The box fills with this text, including the blank line
-                        between the paragraphs:
+                        Click <strong>Load Sample</strong> to analyze text for keywords, counts, and readability.
+                        The box fills with this text, including the blank line between the paragraphs:
                     </p>
-                    <pre><code>{TEXT_ANALYZER_SAMPLE_TEXT}</code></pre>
+                    <pre tabIndex={0} aria-label="Sample text used by Load Sample"><code>{TEXT_ANALYZER_SAMPLE_TEXT}</code></pre>
+                    <p>
+                        Key metrics for this sample: {SAMPLE_RESULT.wordCount} words, {SAMPLE_RESULT.charCount}{' '}
+                        characters, {SAMPLE_RESULT.sentenceCount} sentences, Flesch Reading Ease{' '}
+                        {SAMPLE_RESULT.readabilityScore!.toFixed(2)}, and top keyword density{' '}
+                        {SAMPLE_RESULT.topKeyword} — {SAMPLE_RESULT.keywordDensity.toFixed(2)}%.
+                    </p>
                     <p>The statistics panel then shows:</p>
                     <ul>
                         {SAMPLE_GUIDE_STATS.map((stat) => (
@@ -250,9 +270,9 @@ export function TextAnalyzerArticle(): JSX.Element {
                         </li>
                         <li>
                             <strong>View instant results</strong> - as you input the text, the tool will immediately
-                            display key statistics such as the character count, word count, sentence count, line count,
-                            reading time, readability, and keyword density. The results update in real time with each
-                            keystroke.
+                            display key statistics such as the word count, character count, sentence count, line count,
+                            reading time, readability, keyword frequency, and keyword density. The results update in
+                            real time with each keystroke.
                         </li>
                         <li>
                             <strong>Analyze the output:</strong> Check if your content meets your requirements. Writers
@@ -265,9 +285,8 @@ export function TextAnalyzerArticle(): JSX.Element {
                             lengthening sentences, affect your counts instantly.
                         </li>
                         <li>
-                            <em>Optional:</em> <strong>Reset or start a new analysis</strong> by clearing the text box.
-                            The tool often includes a "Reset" button to quickly clear the input field and let
-                            you analyze a new block of text without refreshing the page.
+                            <em>Optional:</em> <strong>Clear the text</strong> with the clear control on the input
+                            box, then paste or type a new block of text without refreshing the page.
                         </li>
                     </ol>
                 </ToolArticleSection>

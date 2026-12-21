@@ -291,17 +291,20 @@ describe('generic tool prerender helpers', () => {
         expect(appMarkup).toContain('id="load-sample"');
         // Article content is prerendered outside the app root (#327),
         // so the interactive bundle no longer carries the static tree.
-        expect(afterMarkup).toContain('The CodeSamplez Text Analyzer is a <strong>free online text analysis tool</strong>');
+        expect(afterMarkup).toContain('Analyze text online with this <strong>free text analyzer tool</strong>');
         // The invariant this migration exists for: the article tree must NOT
         // be in the hydrated app markup. Without this, re-adding <Intro/> to a
         // component passes every positive assertion.
-        expect(appMarkup).not.toContain('The CodeSamplez Text Analyzer is a <strong>free online text analysis tool</strong>');
+        expect(appMarkup).not.toContain('Analyze text online with this <strong>free text analyzer tool</strong>');
         expect(afterMarkup).toContain('What is a Text Analyzer?');
         expect(afterMarkup).toContain('Keyword and Key Phrase Analysis');
         expect(afterMarkup).toContain('How to Analyze Text');
+        expect(afterMarkup).toContain('How do I analyze text online?');
+        expect(afterMarkup).toContain('How are multi-word key phrases counted?');
         expect(afterMarkup).toContain('How does the keyword density calculation work?');
         expect(afterMarkup).toContain('Is my text uploaded anywhere?');
         expect(afterMarkup).toContain('sample — 5.26%');
+        expect(afterMarkup).toContain('Key metrics for this sample:');
         expect(afterMarkup).toContain('Text Analyzer FAQs:');
         expect(afterMarkup).toContain(`href="${SITE_BASE_URL}"`);
         expect(afterMarkup).toContain('href="https://codesamplez.com/contact"');

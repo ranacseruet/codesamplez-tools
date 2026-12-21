@@ -628,7 +628,14 @@ describe('tool-manifest', () => {
         id: 'text-analysis',
         tools: [
           expect.objectContaining({ id: 'diff-checker-tool', catalogOrder: 1 }),
-          expect.objectContaining({ id: 'text-analyzer-tool', catalogOrder: 2 })
+          expect.objectContaining({
+            id: 'text-analyzer-tool',
+            catalogOrder: 2,
+            version: '1.0.22',
+            title: 'Text Analyzer',
+            seoTitle: 'Analyze Text Online – Word Count & Keywords',
+            description: 'Analyze text online for word and character counts, keyword density, and readability. Free text analyzer tool that runs in your browser.'
+          })
         ]
       }),
       expect.objectContaining({
