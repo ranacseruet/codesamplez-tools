@@ -7,6 +7,10 @@ describe('text-analyzer content', () => {
     it('keeps every FAQ answer self-contained and in parity with its structured-data answer', () => {
         expect(FAQ_ITEMS.length).toBeGreaterThanOrEqual(8);
         expect(FAQ_ITEMS.map((item) => item.question)).toEqual(expect.arrayContaining([
+            'How do I analyze text online?',
+            'How do I get a word count and character count?',
+            'How does this text analyzer score readability?',
+            'How are multi-word key phrases counted?',
             'How does the keyword density calculation work?',
             'Is my text uploaded anywhere?',
             'What counts as a word, including text without spaces?'
@@ -38,7 +42,11 @@ describe('text-analyzer content', () => {
 
         const lead = root!.querySelector('.c-tool-article__lead');
         expect(lead).not.toBeNull();
-        expect(lead!.textContent).toContain('CodeSamplez Text Analyzer');
+        expect(lead!.textContent).toContain('Analyze text online');
+        expect(lead!.textContent).toContain('word count');
+        expect(lead!.textContent).toContain('character count');
+        expect(lead!.textContent).toContain('keyword density');
+        expect(lead!.textContent).toContain('readability');
     });
 
     it('renders the article with structured guide sections and FAQs', () => {
@@ -62,9 +70,12 @@ describe('text-analyzer content', () => {
 
         const renderedFaqQuestions = root!.querySelectorAll('.c-tool-faq__item');
         expect(renderedFaqQuestions.length).toBe(FAQ_ITEMS.length);
+        expect(root!.textContent).toContain('How do I analyze text online?');
+        expect(root!.textContent).toContain('How are multi-word key phrases counted?');
         expect(root!.textContent).toContain('How does the keyword density calculation work?');
         expect(root!.textContent).toContain('Is my text uploaded anywhere?');
         expect(root!.textContent).toContain('not uploaded by the tool');
+        expect(root!.textContent).toContain('Diff Checker');
     });
 
     it('quotes the built-in sample with the numbers the analyzer returns', () => {
@@ -103,12 +114,16 @@ describe('text-analyzer content', () => {
         const guide = root!.querySelector('#text-analyzer-how-to-analyze')?.closest('section');
         expect(guide).not.toBeNull();
         expect(guide!.querySelector('code')?.textContent).toBe(TEXT_ANALYZER_SAMPLE_TEXT);
+        expect(guide!.querySelector('pre')?.getAttribute('tabindex')).toBe('0');
         SAMPLE_GUIDE_STATS.forEach((stat) => {
             expect(guide!.textContent).toContain(`${stat.label}:`);
             expect(guide!.textContent).toContain(stat.value);
         });
         expect(guide!.textContent).toContain('sample, text, analysis, multiple, sentences');
         expect(guide!.textContent).toContain('sample — 5.26%');
+        expect(guide!.textContent).toContain(
+            `Key metrics for this sample: ${result.wordCount} words, ${result.charCount} characters, ${result.sentenceCount} sentences, Flesch Reading Ease ${result.readabilityScore!.toFixed(2)}, and top keyword density ${result.topKeyword} — ${result.keywordDensity.toFixed(2)}%.`
+        );
 
         const keywords = root!.querySelector('#text-analyzer-keyword-analysis')?.closest('section');
         expect(keywords!.textContent).toContain('does not score a multi-word key phrase');

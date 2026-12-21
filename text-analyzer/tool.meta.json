@@ -1,9 +1,9 @@
 {
   "id": "text-analyzer-tool",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "title": "Text Analyzer",
-  "seoTitle": "Text Analyzer – Text Analysis & Keywords",
-  "description": "Free text analysis tool for keyword frequency, keyword density, and readability. A key phrase is counted as its separate words, in your browser.",
+  "seoTitle": "Analyze Text Online – Word Count & Keywords",
+  "description": "Analyze text online for word and character counts, keyword density, and readability. Free text analyzer tool that runs in your browser.",
   "catalogGroupId": "text-analysis",
   "catalogOrder": 2,
   "indexDescription": "Analyze text to get insights like character count, word count, line count, and other useful text statistics. Perfect for content writers and developers.",

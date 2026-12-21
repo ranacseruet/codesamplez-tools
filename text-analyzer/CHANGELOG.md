@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.22] - 2026-12-21
+
+### Text Analyzer
+
+- Search title and description now lead with analyze text online, word and character counts, keyword density, and readability. The guide intro, worked example, and FAQs cover those metrics, including how multi-word key phrases are counted.
+
 ## [1.0.21] - 2026-12-07
 
 ### Text Analyzer
