@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.30] - 2026-12-22
+
+### Diff Checker
+
+- Dev-only dependency security pin (parse5 8.1.1). Tool behavior is unchanged.
+
 ## [1.0.29] - 2026-12-08
 
 ### Diff Checker

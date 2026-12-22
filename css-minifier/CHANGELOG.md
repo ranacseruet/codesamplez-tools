@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.24] - 2026-12-22
+
+### CSS Minifier
+
+- Dev-only dependency security pin (parse5 8.1.1). Tool behavior is unchanged.
+
 ## [1.0.23] - 2026-12-07
 
 ### CSS Minifier
