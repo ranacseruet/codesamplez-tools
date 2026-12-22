@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dev-only dependency audit failures for `domutils` (4.1.2, GHSA-42h4-gpjh-8xhf
+  and GHSA-67qx-9g9r-35qr). This stays out of the production bundle. Each
+  tool's patch version records the lockfile change.
 - Dev-only dependency audit failure for `parse5` (8.1.1, GHSA-wp8c-jm64-5g84).
   This stays out of the production bundle. Each tool's patch version records
   the lockfile change.

@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.5] - 2026-12-22
+
+### UUID Generator
+
+- Dev-only dependency security pin (domutils 4.1.2). Tool behavior is unchanged.
+
 ## [1.0.4] - 2026-12-22
 
 ### UUID Generator

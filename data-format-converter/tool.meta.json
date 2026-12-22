@@ -1,6 +1,6 @@
 {
   "id": "data-format-converter",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "title": "Data Format Converter",
   "seoTitle": "Data Format Converter JSON XML YAML Properties",
   "description": "Convert JSON, XML, YAML, and Java\u00a0.properties in your browser. Choose the source and target format, then convert. Your data is not uploaded.",
