@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.31] - 2026-12-23
+
+### JSON Formatter
+
+- Guide adds a Beautify, Indent and Minify worked example, a Common JSON Errors table that says which errors Auto fix repairs, and links to JSON Editor and Diff Checker.
+
 ## [1.0.30] - 2026-12-22
 
 ### JSON Formatter

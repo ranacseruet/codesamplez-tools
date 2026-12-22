@@ -487,7 +487,7 @@ describe('tool document generation', () => {
         expect(tool.publicPath).toBe('/json-formatter/');
         expect(tool.title).toBe('JSON Formatter');
         expect(tool.seoTitle).toBe('JSON Formatter, Validator & Beautifier Online');
-        expect(tool.version).toBe('1.0.30');
+        expect(tool.version).toBe('1.0.31');
         expect(tool.description).toBe(description);
         expect(description.length).toBe(119);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
@@ -499,6 +499,10 @@ describe('tool document generation', () => {
 
         expect(html).toContain('"@type":"FAQPage"');
         expect(html).toContain('Validate JSON online');
+        expect(html).toContain('Beautify, Indent &amp; Minify JSON: Worked Example');
+        expect(html).toContain('Common JSON Errors &amp; How to Fix Them');
+        expect(html).toContain(buildSiteHref('/json-editor/'));
+        expect(html).toContain(buildSiteHref('/diff-checker/'));
         expect(html).toContain('Expected double-quoted property name in JSON at position 19 (line 3 column 1)');
         expect(html).toContain('Go to error (line 3, col 1)');
         expect(html).toContain('"name":"What is a JSON Formatter?"');

@@ -73,7 +73,7 @@ describe('tool metadata discovery', () => {
       }),
       expect.objectContaining({
         id: 'json-formatter-tool',
-        version: '1.0.30',
+        version: '1.0.31',
         title: 'JSON Formatter',
         description: 'Format and beautify JSON, validate it with the exact error line and column, and minify it. Input stays in your browser.'
       }),
