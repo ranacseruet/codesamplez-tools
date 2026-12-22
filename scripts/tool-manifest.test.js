@@ -474,7 +474,7 @@ describe('tool-manifest', () => {
         sourceRoot: 'jwt-decoder',
         outputDir: 'jwt-decoder',
         outputPath: 'build/jwt-decoder',
-        version: '1.0.23',
+        version: '1.0.24',
         title: 'JWT Decoder & Validator',
         description: 'JWT Decoder online: read the header, payload, and exp, iat, and nbf dates. Verify an HS256 signature with a shared secret.',
         indexDescription: 'Decode and validate JSON Web Tokens (JWT). Inspect header, payload, and verify signatures with your secret key for token authenticity.',
@@ -555,7 +555,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'json-formatter-tool',
             catalogOrder: 1,
-            version: '1.0.28',
+            version: '1.0.29',
             title: 'JSON Formatter',
             seoTitle: 'JSON Formatter, Validator & Beautifier Online',
             description: 'Format and beautify JSON, validate it with the exact error line and column, and minify it. Input stays in your browser.'
@@ -563,14 +563,14 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'js-minifier-tool',
             catalogOrder: 2,
-            version: '1.0.23',
+            version: '1.0.24',
             title: 'JavaScript Minifier',
             description: 'Minify or compress JavaScript online with this code minifier and see the size savings. It runs in your browser.'
           }),
           expect.objectContaining({
             id: 'css-minifier-tool',
             catalogOrder: 3,
-            version: '1.0.23',
+            version: '1.0.24',
             title: 'CSS Minifier',
             description: 'Minify CSS online in your browser and see the size savings. Comments and extra whitespace come out. Your stylesheet stays on this device.'
           }),
@@ -583,7 +583,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'base64-converter-tool',
             catalogOrder: 1,
-            version: '1.0.25',
+            version: '1.0.26',
             title: 'Base64 Converter',
             description: 'Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.'
           }),
@@ -591,7 +591,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'jwt-builder-tool',
             catalogOrder: 3,
-            version: '1.0.25',
+            version: '1.0.26',
             title: 'JWT Builder',
             seoTitle: 'JWT Generator – Create JWT Tokens',
             description: 'JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.'
@@ -600,7 +600,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'data-format-converter',
             catalogOrder: 5,
-            version: '1.0.24',
+            version: '1.0.25',
             title: 'Data Format Converter',
             seoTitle: 'Data Format Converter JSON XML YAML Properties',
             description: 'Convert JSON, XML, YAML, and Java\u00a0.properties in your browser. Choose the source and target format, then convert. Your data is not uploaded.',
@@ -609,7 +609,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'uuid-generator-tool',
             catalogOrder: 6,
-            version: '1.0.3',
+            version: '1.0.4',
             title: 'UUID Generator',
             seoTitle: 'UUID Generator Online – v4 and v7',
             description: 'Generate UUID v4 and v7 online, one or in bulk, and validate a pasted UUID. Version, variant, and the v7 timestamp stay in your browser.'
@@ -617,7 +617,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'timestamp-converter-tool',
             catalogOrder: 7,
-            version: '1.0.2',
+            version: '1.0.3',
             title: 'Unix Timestamp Converter',
             seoTitle: 'Unix Timestamp Converter – Epoch to Date',
             description: 'Convert Unix seconds, milliseconds, microseconds, or nanoseconds to UTC, local, and a time zone, or a date back to epoch. It stays in your browser.'
@@ -631,7 +631,7 @@ describe('tool-manifest', () => {
           expect.objectContaining({
             id: 'text-analyzer-tool',
             catalogOrder: 2,
-            version: '1.0.22',
+            version: '1.0.23',
             title: 'Text Analyzer',
             seoTitle: 'Analyze Text Online – Word Count & Keywords',
             description: 'Analyze text online for word and character counts, keyword density, and readability. Free text analyzer tool that runs in your browser.'
