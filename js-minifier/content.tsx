@@ -69,6 +69,95 @@ const PROPERTY_MANGLE_OUTPUT = new JSMinifier({
     mangleProperties: true
 }).minify(PROPERTY_MANGLE_INPUT);
 
+const DEFAULT_MINIFY_OPTIONS = {
+    removeComments: true,
+    removeWhitespace: true,
+    shortenVariables: false,
+    mangleProperties: false
+};
+
+const SHORTEN_MINIFY_OPTIONS = {
+    ...DEFAULT_MINIFY_OPTIONS,
+    shortenVariables: true
+};
+
+/** ASI snippet whose missing semicolon changes meaning after this page minifies it. */
+export const ASI_PITFALL_INPUT = `const total = price
+(discount)()`;
+
+export const ASI_PITFALL_OUTPUT = new JSMinifier(DEFAULT_MINIFY_OPTIONS).minify(ASI_PITFALL_INPUT);
+
+export const ASI_PITFALL_FIXED_INPUT = `const total = price;
+(discount)()`;
+
+export const ASI_PITFALL_FIXED_OUTPUT = new JSMinifier(DEFAULT_MINIFY_OPTIONS).minify(ASI_PITFALL_FIXED_INPUT);
+
+const EVAL_PITFALL_INPUT = `function read() {
+  const longName = 1;
+  return eval("longName");
+}`;
+
+export const EVAL_PITFALL_OUTPUT = new JSMinifier(SHORTEN_MINIFY_OPTIONS).minify(EVAL_PITFALL_INPUT);
+
+const GLOBAL_NAME_PITFALL_INPUT = `function calculateSum(numbers) {
+  let sum = 0;
+  return sum + numbers[0];
+}
+const myNumbers = [1];`;
+
+export const GLOBAL_NAME_PITFALL_OUTPUT = new JSMinifier(SHORTEN_MINIFY_OPTIONS).minify(GLOBAL_NAME_PITFALL_INPUT);
+
+export interface CommonJsPitfallSample {
+    label: string;
+    code: string;
+}
+
+export interface CommonJsPitfallRow {
+    id: string;
+    pitfall: string;
+    whatHappens: string;
+    quickCheck: string;
+    samples?: CommonJsPitfallSample[];
+}
+
+export const COMMON_JS_PITFALL_ROWS: CommonJsPitfallRow[] = [
+    {
+        id: 'asi-semicolons',
+        pitfall: 'ASI / missing semicolons',
+        whatHappens: 'Remove whitespace joins lines. A line that starts with ( or [ can attach to the previous line, so the program changes even though the output still parses.',
+        quickCheck: 'Put a semicolon at the end of the previous statement, minify again, then run the same call. Invalid JavaScript is not minified: the page shows Invalid JavaScript syntax and leaves Minified JavaScript empty.',
+        samples: [
+            { label: 'Paste without a semicolon', code: ASI_PITFALL_INPUT },
+            { label: 'After Minify JavaScript', code: ASI_PITFALL_OUTPUT },
+            { label: 'After adding the semicolon', code: ASI_PITFALL_FIXED_OUTPUT }
+        ]
+    },
+    {
+        id: 'eval-dynamic',
+        pitfall: 'eval / dynamic references',
+        whatHappens: 'Shorten variable names is experimental and off by default. Direct eval, a Function constructor, and with keep the names they can see. Other dynamic lookups, such as window[name] or a string built at runtime, still need the original names.',
+        quickCheck: 'Leave Shorten variable names and Mangle properties off when the script looks names up at runtime. This page keeps longName in eval("longName") even with Shorten variable names on.',
+        samples: [
+            { label: 'Output with Shorten variable names on', code: EVAL_PITFALL_OUTPUT }
+        ]
+    },
+    {
+        id: 'global-names',
+        pitfall: 'Global name mangling',
+        whatHappens: 'This page does not rename top-level var, let, const, function, or class names. Shorten variable names only rewrites locals inside a function. Another script can still call calculateSum after minify.',
+        quickCheck: 'Keep Shorten variable names off if you are unsure. There is no control on this page that mangles top-level names. Confirm exported or shared names are still in the output.',
+        samples: [
+            { label: 'Output with Shorten variable names on', code: GLOBAL_NAME_PITFALL_OUTPUT }
+        ]
+    },
+    {
+        id: 'raw-vs-gzip',
+        pitfall: 'Raw vs gzipped savings',
+        whatHappens: 'Original Size, Minified Size, and Compression Ratio are UTF-8 byte counts of the text on this page. They are not gzip or Brotli sizes. A host can still compress the smaller file in transit.',
+        quickCheck: 'Read Compression Ratio as minification savings only. Compare the original paste with the minified output, then measure transfer size on the server if you need the gzipped figure.'
+    }
+];
+
 const CODE_MINIFIER_FAQ_ANSWER = 'No. This page minifies JavaScript only. Minify stylesheets with the CSS Minifier. For JSON, open the JSON Formatter and choose the Minified indentation option. Do not paste CSS or JSON into this page.';
 
 export const FAQ_ITEMS: ToolFaqItem[] = [
@@ -121,10 +210,9 @@ export function JSMinifierIntro(): JSX.Element {
             <div className="c-tool-article__content">
                 <h2 id="js-minifier-intro-heading" className="c-tool-article__eyebrow">About This Tool</h2>
                 <p className="c-tool-article__lead">
-                    Minify your JavaScript code online to dramatically reduce file size and improve web performance.
-                    This free online JavaScript Minifier removes unnecessary characters such as comments and
-                    whitespace and compresses code without changing its functionality. With configurable options and
-                    real-time output, it helps you produce smaller, faster-loading files in seconds.
+                    Minify JS online with this JavaScript Minifier. It handles modern ES6+ JavaScript, removes
+                    comments and extra whitespace, and shows byte and percent size savings in the Statistics panel.
+                    Copy the minified result when you are ready. Your script is processed in your browser.
                 </p>
             </div>
         </section>
@@ -149,9 +237,11 @@ export function JSMinifierArticle(): JSX.Element {
                         <li><strong>Lower server overhead:</strong> Smaller payloads are cheaper to serve at scale.</li>
                         <li><strong>Same functionality, smaller footprint:</strong> The code still does the same job after comments and extra spacing are removed.</li>
                         <li>
-                            Pair minification with the <a href={buildSiteHref('/css-minifier/')}>CSS Minifier</a> on
-                            the same page, format JSON configs with the{' '}
-                            <a href={buildSiteHref('/json-formatter/')}>JSON Formatter</a>, and verify output with the{' '}
+                            Pair script minification with the{' '}
+                            <a href={buildSiteHref('/css-minifier/')}>CSS Minifier</a> on the same page, validate
+                            package.json or other JSON config with the{' '}
+                            <a href={buildSiteHref('/json-formatter/')}>JSON Formatter</a>, and compare the original
+                            paste with the minified output in the{' '}
                             <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a>.
                         </li>
                     </ul>
@@ -177,7 +267,7 @@ export function JSMinifierArticle(): JSX.Element {
                         </li>
                         <li><strong>Click Minify JavaScript</strong> to process the code.</li>
                         <li><strong>Review the Minified JavaScript output</strong> and the live size statistics.</li>
-                        <li><strong>Copy the result or load the sample</strong> to compare behavior before using it in your project.</li>
+                        <li><strong>Copy the result or load the sample</strong> to compare behavior before using it in your project. Paste the original and the minified output into the <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a> when you want a side-by-side comparison.</li>
                     </ol>
                 </ToolArticleSection>
 
@@ -285,6 +375,54 @@ export function JSMinifierArticle(): JSX.Element {
                             </p>
                         </li>
                     </ol>
+                </ToolArticleSection>
+
+                <ToolArticleSection id="js-minifier-pitfalls" title="Common JS Minification Pitfalls & Quick Checks">
+                    <p>
+                        These checks match what Minify JavaScript does on this page today. Remove comments and
+                        Remove whitespace start on. Shorten variable names and Mangle properties start off. Pair
+                        stylesheet minification with the{' '}
+                        <a href={buildSiteHref('/css-minifier/')}>CSS Minifier</a>, validate package.json with the{' '}
+                        <a href={buildSiteHref('/json-formatter/')}>JSON Formatter</a>, and compare the original
+                        script with the minified output in the{' '}
+                        <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a>.
+                    </p>
+                    <div
+                        className="jsm-pitfall-table-wrap"
+                        role="region"
+                        aria-label="Common JS minification pitfalls and quick checks"
+                        tabIndex={0}
+                    >
+                        <table className="jsm-pitfall-table">
+                            <caption className="jsm-pitfall-table__caption">
+                                Pitfall, what this page does, and a quick check before you ship
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Pitfall</th>
+                                    <th scope="col">What this page does</th>
+                                    <th scope="col">Quick check</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {COMMON_JS_PITFALL_ROWS.map((row) => (
+                                    <tr key={row.id}>
+                                        <th scope="row" data-label="Pitfall">{row.pitfall}</th>
+                                        <td data-label="What this page does">
+                                            {row.whatHappens}
+                                            {row.samples?.map((sample) => (
+                                                <div key={sample.label} className="jsm-pitfall-table__sample">
+                                                    <p className="jsm-pitfall-table__sample-label">{sample.label}</p>
+                                                    <pre><code>{sample.code}</code></pre>
+                                                </div>
+                                            ))}
+                                        </td>
+                                        <td data-label="Quick check">{row.quickCheck}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </ToolArticleSection>
 
                 <ToolArticleSection id="js-minifier-minify-vs-compress" title="Minify vs. Compress (gzip/Brotli) vs. Obfuscate">

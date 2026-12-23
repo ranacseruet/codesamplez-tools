@@ -1,5 +1,17 @@
 import { render } from 'preact';
-import { FAQ_ITEMS, JS_MINIFY_EXAMPLE, JS_MINIFY_EXAMPLE_INPUT, JSMinifierIntro, JSMinifierArticle } from './content';
+import {
+    ASI_PITFALL_FIXED_OUTPUT,
+    ASI_PITFALL_INPUT,
+    ASI_PITFALL_OUTPUT,
+    COMMON_JS_PITFALL_ROWS,
+    EVAL_PITFALL_OUTPUT,
+    FAQ_ITEMS,
+    GLOBAL_NAME_PITFALL_OUTPUT,
+    JS_MINIFY_EXAMPLE,
+    JS_MINIFY_EXAMPLE_INPUT,
+    JSMinifierIntro,
+    JSMinifierArticle
+} from './content';
 import { SITE_BASE_URL, buildSiteHref } from '../common/siteBaseUrl';
 import { formatBytes } from '../common/format-utils';
 import { JSMinifier } from './minifier';
@@ -46,7 +58,9 @@ describe('js-minifier content', () => {
 
         const lead = root!.querySelector('.c-tool-article__lead');
         expect(lead).not.toBeNull();
-        expect(lead!.textContent).toContain('Minify your JavaScript code online to dramatically reduce file size');
+        expect(lead!.textContent).toContain('Minify JS online with this JavaScript Minifier');
+        expect(lead!.textContent).toContain('modern ES6+ JavaScript');
+        expect(lead!.textContent).toContain('processed in your browser');
     });
 
     it('renders the article with structured guide sections, code samples, links, and FAQs', () => {
@@ -60,6 +74,7 @@ describe('js-minifier content', () => {
         expect(root!.querySelector('#js-minifier-features')).not.toBeNull();
         expect(root!.querySelector('#js-minifier-example')).not.toBeNull();
         expect(root!.querySelector('#js-minifier-how-to-test')).not.toBeNull();
+        expect(root!.querySelector('#js-minifier-pitfalls')).not.toBeNull();
         expect(root!.querySelector('#js-minifier-minify-vs-compress')).not.toBeNull();
         expect(root!.querySelector('#js-minifier-advanced-options')).not.toBeNull();
         expect(root!.querySelector('.c-tool-tutorial__link')).toBeNull();
@@ -96,6 +111,79 @@ describe('js-minifier content', () => {
         expect(jsonFormatterFaqLink).not.toBeNull();
         expect(jsonFormatterFaqLink!.textContent).toBe('JSON Formatter');
         expect(jsonFormatterFaqLink!.getAttribute('href')).toBe(buildSiteHref('/json-formatter/'));
+
+        const articleLinks = {
+            css: root!.querySelector(`a[href="${buildSiteHref('/css-minifier/')}"]`),
+            json: root!.querySelector(`a[href="${buildSiteHref('/json-formatter/')}"]`),
+            diff: root!.querySelector(`a[href="${buildSiteHref('/diff-checker/')}"]`)
+        };
+        expect(articleLinks.css).not.toBeNull();
+        expect(articleLinks.json).not.toBeNull();
+        expect(articleLinks.diff).not.toBeNull();
+    });
+
+    it('locks the pitfalls table to what this minifier writes today', () => {
+        expect(COMMON_JS_PITFALL_ROWS.map((row) => row.id)).toEqual([
+            'asi-semicolons',
+            'eval-dynamic',
+            'global-names',
+            'raw-vs-gzip'
+        ]);
+        expect(ASI_PITFALL_OUTPUT).toBe('const total=price(discount)();');
+        expect(ASI_PITFALL_FIXED_OUTPUT).toBe('const total=price;discount();');
+        expect(EVAL_PITFALL_OUTPUT).toBe('function read(){const longName=1;return eval("longName")}');
+        expect(GLOBAL_NAME_PITFALL_OUTPUT).toBe('function calculateSum(a){let b=0;return b+a[0]}const myNumbers=[1];');
+        expect(ASI_PITFALL_INPUT).toContain('(discount)()');
+
+        const defaults = new JSMinifier({
+            removeComments: true,
+            removeWhitespace: true,
+            shortenVariables: false,
+            mangleProperties: false
+        });
+        const shorten = new JSMinifier({
+            removeComments: true,
+            removeWhitespace: true,
+            shortenVariables: true,
+            mangleProperties: false
+        });
+        expect(defaults.minify(ASI_PITFALL_INPUT)).toBe(ASI_PITFALL_OUTPUT);
+        expect(shorten.minify(`function read() {
+  const longName = 1;
+  return eval("longName");
+}`)).toBe(EVAL_PITFALL_OUTPUT);
+        expect(shorten.minify(`function calculateSum(numbers) {
+  let sum = 0;
+  return sum + numbers[0];
+}
+const myNumbers = [1];`)).toBe(GLOBAL_NAME_PITFALL_OUTPUT);
+
+        document.body.innerHTML = '<div id="test-pitfalls"></div>';
+        const root = document.getElementById('test-pitfalls');
+        render(<JSMinifierArticle />, root!);
+
+        const pitfalls = root!.querySelector('#js-minifier-pitfalls')!.closest('section')!;
+        expect(pitfalls.querySelector('h2')!.textContent).toBe('Common JS Minification Pitfalls & Quick Checks');
+        expect(pitfalls.querySelector('.jsm-pitfall-table-wrap')).not.toBeNull();
+        const table = pitfalls.querySelector('table.jsm-pitfall-table');
+        expect(table).not.toBeNull();
+        const bodyRows = Array.from(table!.querySelectorAll('tbody tr'));
+        expect(bodyRows).toHaveLength(COMMON_JS_PITFALL_ROWS.length);
+        COMMON_JS_PITFALL_ROWS.forEach((row, index) => {
+            const cells = bodyRows[index].querySelectorAll('th, td');
+            expect(cells[0].textContent).toBe(row.pitfall);
+            expect(cells[1].textContent).toContain(row.whatHappens);
+            expect(cells[2].textContent).toBe(row.quickCheck);
+            row.samples?.forEach((sample) => {
+                expect(cells[1].textContent).toContain(sample.label);
+                expect(cells[1].textContent).toContain(sample.code);
+            });
+        });
+        expect(pitfalls.querySelector(`a[href="${buildSiteHref('/css-minifier/')}"]`)).not.toBeNull();
+        expect(pitfalls.querySelector(`a[href="${buildSiteHref('/json-formatter/')}"]`)).not.toBeNull();
+        expect(pitfalls.querySelector(`a[href="${buildSiteHref('/diff-checker/')}"]`)).not.toBeNull();
+        expect(pitfalls.textContent).toContain('package.json');
+        expect(pitfalls.textContent).toContain('Compression Ratio');
     });
 
     it('locks the before-and-after example to the string the minifier returns', () => {

@@ -148,14 +148,15 @@ describe('generic tool prerender helpers', () => {
         expect(appMarkup).toContain('id="js-minifier-remove-comments"');
         // Article content is prerendered outside the app root (#327),
         // so the interactive bundle no longer carries the static tree.
-        expect(afterMarkup).toContain('Minify your JavaScript code online to dramatically reduce file size and improve web performance.');
+        expect(afterMarkup).toContain('Minify JS online with this JavaScript Minifier.');
         // The invariant this migration exists for: the article tree must NOT
         // be in the hydrated app markup. Without this, re-adding <Intro/> to a
         // component passes every positive assertion.
-        expect(appMarkup).not.toContain('Minify your JavaScript code online to dramatically reduce file size and improve web performance.');
+        expect(appMarkup).not.toContain('Minify JS online with this JavaScript Minifier.');
         expect(afterMarkup).toContain('Why Minify JavaScript?');
         expect(afterMarkup).toContain('JavaScript Minification Example');
         expect(afterMarkup).toContain('How to Test Your Minified JavaScript');
+        expect(afterMarkup).toContain('Common JS Minification Pitfalls &amp; Quick Checks');
         expect(afterMarkup).toContain('Minify vs. Compress (gzip/Brotli) vs. Obfuscate');
         expect(afterMarkup).toContain('Is minifying JavaScript the same as gzip compression?');
         expect(afterMarkup).toContain('Can I use this as a general code minifier for CSS or JSON?');

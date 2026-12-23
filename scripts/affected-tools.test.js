@@ -61,9 +61,9 @@ describe('tool metadata discovery', () => {
       }),
       expect.objectContaining({
         id: 'js-minifier-tool',
-        version: '1.0.25',
+        version: '1.0.26',
         title: 'JavaScript Minifier',
-        description: 'Minify or compress JavaScript online with this code minifier and see the size savings. It runs in your browser.'
+        description: 'Minify JS online with this JS minifier. Handles modern ES6+ JavaScript, shows byte and percent size savings, and copies instantly. Runs in your browser.'
       }),
       expect.objectContaining({
         id: 'css-minifier-tool',

@@ -1,9 +1,9 @@
 {
   "id": "js-minifier-tool",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "title": "JavaScript Minifier",
   "seoTitle": "JavaScript Minifier – Minify JS Online",
-  "description": "Minify or compress JavaScript online with this code minifier and see the size savings. It runs in your browser.",
+  "description": "Minify JS online with this JS minifier. Handles modern ES6+ JavaScript, shows byte and percent size savings, and copies instantly. Runs in your browser.",
   "catalogGroupId": "code-formatters",
   "catalogOrder": 2,
   "indexDescription": "Minify JavaScript code by removing comments, whitespace, and optionally shortening variable names (minification). Features real-time size statistics and clipboard integration.",
