@@ -134,6 +134,111 @@ export const VALIDATE_JSON_EXAMPLE_OUTPUT = formatJson({
     indent: 2
 }).formattedString;
 
+/**
+ * Compact API payload for the Beautify / Indent / Minify worked example.
+ * Outputs below are whatever formatJson writes for the page defaults.
+ */
+export const BEAUTIFY_EXAMPLE_INPUT =
+    '{"id":"ord_1842","status":"paid","total":49.5,"currency":"USD","customer":{"name":"Ada Lovelace","email":"ada@example.com"},"items":[{"sku":"NOTE-01","qty":2},{"sku":"PEN-03","qty":1}]}';
+
+export const BEAUTIFY_EXAMPLE_PRETTY = formatJson({
+    input: BEAUTIFY_EXAMPLE_INPUT,
+    autoFix: true,
+    sortKeys: true,
+    indent: 2
+}).formattedString;
+
+export const BEAUTIFY_EXAMPLE_MINIFIED = formatJson({
+    input: BEAUTIFY_EXAMPLE_INPUT,
+    autoFix: true,
+    sortKeys: true,
+    indent: 'minify'
+}).formattedString;
+
+export interface CommonJsonErrorRow {
+    id: string;
+    error: string;
+    broken: string;
+    valid: string;
+    autoFixRepairs: boolean;
+    autoFixNote: string;
+}
+
+function autoFixProducesValidJson(broken: string, valid: string): boolean {
+    try {
+        const repaired = formatJson({
+            input: broken,
+            autoFix: true,
+            sortKeys: false,
+            indent: 2
+        }).formattedString;
+        const expected = formatJson({
+            input: valid,
+            autoFix: false,
+            sortKeys: false,
+            indent: 2
+        }).formattedString;
+        return repaired === expected;
+    } catch {
+        return false;
+    }
+}
+
+function commonJsonErrorRow(
+    row: Omit<CommonJsonErrorRow, 'autoFixRepairs'>
+): CommonJsonErrorRow {
+    return {
+        ...row,
+        autoFixRepairs: autoFixProducesValidJson(row.broken, row.valid)
+    };
+}
+
+/** Frequent paste errors, with Auto Fix notes locked to formatJson today. */
+export const COMMON_JSON_ERROR_ROWS: CommonJsonErrorRow[] = [
+    commonJsonErrorRow({
+        id: 'trailing-comma',
+        error: 'Trailing comma',
+        broken: '{"name":"Ada",}',
+        valid: '{"name":"Ada"}',
+        autoFixNote: 'Removes the extra comma before } or ].'
+    }),
+    commonJsonErrorRow({
+        id: 'single-quotes',
+        error: 'Single-quoted strings',
+        broken: "{'name':'Ada'}",
+        valid: '{"name":"Ada"}',
+        autoFixNote: 'Rewrites single-quoted strings as double-quoted JSON strings.'
+    }),
+    commonJsonErrorRow({
+        id: 'unquoted-keys',
+        error: 'Unquoted property names',
+        broken: '{name:"Ada"}',
+        valid: '{"name":"Ada"}',
+        autoFixNote: 'Adds double quotes around unquoted keys.'
+    }),
+    commonJsonErrorRow({
+        id: 'line-comment',
+        error: '// comments (JSONC / JSON5)',
+        broken: '{"name":"Ada"} // user',
+        valid: '{"name":"Ada"}',
+        autoFixNote: 'Does not strip comments. Remove // and /* */ yourself.'
+    }),
+    commonJsonErrorRow({
+        id: 'unescaped-newline',
+        error: 'Unescaped newline in a string',
+        broken: '{"note":"line1\nline2"}',
+        valid: '{"note":"line1\\nline2"}',
+        autoFixNote: 'Does not escape line breaks. Replace the newline with \\n.'
+    }),
+    commonJsonErrorRow({
+        id: 'missing-comma-bracket',
+        error: 'Missing comma or bracket',
+        broken: '{"name":"Ada" "id":1}',
+        valid: '{"name":"Ada","id":1}',
+        autoFixNote: 'Does not insert a missing comma, }, or ]. Add the punctuation yourself.'
+    })
+];
+
 export function JsonFormatterIntro(): JSX.Element {
     return (
         <section className="c-tool-article c-tool-article--intro c-surface-card" aria-labelledby="json-formatter-intro-heading">
@@ -174,6 +279,9 @@ export function JsonFormatterArticle(): JSX.Element {
                             <a href={buildSiteHref('/data-format-converter/')}>Data Format Converter</a>, inspect JWT
                             payloads with the <a href={buildSiteHref('/jwt-decoder/')}>JWT Decoder</a>, or{' '}
                             <a href={buildSiteHref('/js-minifier/')}>minify the JavaScript</a> that consumes the file.
+                            After you format, edit the tree in the{' '}
+                            <a href={buildSiteHref('/json-editor/')}>JSON Editor</a> or compare two payloads with the{' '}
+                            <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a>.
                         </li>
                     </ul>
 
@@ -199,6 +307,33 @@ export function JsonFormatterArticle(): JSX.Element {
                         <li><strong>Shareable URLs:</strong> Click &ldquo;Share&rdquo; to copy a link with your JSON and settings compressed into the URL&rsquo;s hash fragment, so it never leaves your browser.</li>
                         <li><strong>Local file input:</strong> Click Upload File or drag a text file into the input; files are read in the browser and never uploaded.</li>
                     </ul>
+                </ToolArticleSection>
+
+                <ToolArticleSection id="json-formatter-beautify" title="Beautify, Indent & Minify JSON: Worked Example">
+                    <p>
+                        Beautify, indent, and pretty-print all mean the same thing here: rewrite compact JSON
+                        with line breaks and indentation so a person can read it. Paste a one-line API payload,
+                        leave Auto fix and Sort keys checked, keep Indent on 2 spaces, and click Format JSON.
+                        Those are the defaults. Sort keys starts on, so object keys come out alphabetically.
+                    </p>
+                    <p><strong>Compact input:</strong></p>
+                    <pre><code>{BEAUTIFY_EXAMPLE_INPUT}</code></pre>
+                    <p><strong>Beautified with 2-space indent:</strong></p>
+                    <pre><code>{BEAUTIFY_EXAMPLE_PRETTY}</code></pre>
+                    <p>
+                        Choose 2 spaces for everyday reading, 4 spaces when nested objects need more room, or
+                        Tab when the rest of the project already indents with tabs. Choose Minified when a
+                        machine will send or store the payload and extra whitespace only adds bytes. With
+                        Indent set to Minified, the same input becomes one line:
+                    </p>
+                    <p><strong>Minified output:</strong></p>
+                    <pre><code>{BEAUTIFY_EXAMPLE_MINIFIED}</code></pre>
+                    <p>
+                        After the JSON is formatted, open it in the{' '}
+                        <a href={buildSiteHref('/json-editor/')}>JSON Editor</a> to edit the tree, or paste two
+                        formatted payloads into the{' '}
+                        <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a> to compare them.
+                    </p>
                 </ToolArticleSection>
 
                 <ToolArticleSection id="json-formatter-validate" title="Validate JSON online">
@@ -231,6 +366,56 @@ export function JsonFormatterArticle(): JSX.Element {
                         The schema check uses the original text as strict JSON. If Auto fix was required, the
                         schema status says validation was not run until the source is valid JSON.
                     </p>
+                </ToolArticleSection>
+
+                <ToolArticleSection id="json-formatter-common-errors" title="Common JSON Errors & How to Fix Them">
+                    <p>
+                        These are the syntax errors people paste most often. Auto fix starts checked and
+                        repairs trailing commas, single-quoted strings, and unquoted keys before formatting.
+                        It does not repair comments, unescaped newlines, or missing commas and brackets.
+                        Uncheck Auto fix when you want the parser message instead of a repair. After a
+                        successful format, the{' '}
+                        <a href={buildSiteHref('/diff-checker/')}>Diff Checker</a> can compare the repaired
+                        JSON with the original paste.
+                    </p>
+                    <div
+                        className="jsonf-error-table-wrap"
+                        role="region"
+                        aria-label="Common JSON errors and how to fix them"
+                        tabIndex={0}
+                    >
+                        <table className="jsonf-error-table">
+                            <caption className="jsonf-error-table__caption">
+                                Broken snippet, valid JSON, and whether Auto fix repairs the error
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Error</th>
+                                    <th scope="col">Broken snippet</th>
+                                    <th scope="col">Valid JSON</th>
+                                    <th scope="col">Auto fix</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {COMMON_JSON_ERROR_ROWS.map((row) => (
+                                    <tr key={row.id}>
+                                        <th scope="row" data-label="Error">{row.error}</th>
+                                        <td data-label="Broken snippet">
+                                            <pre><code>{row.broken}</code></pre>
+                                        </td>
+                                        <td data-label="Valid JSON">
+                                            <pre><code>{row.valid}</code></pre>
+                                        </td>
+                                        <td data-label="Auto fix">
+                                            <strong>{row.autoFixRepairs ? 'Yes' : 'No'}</strong>
+                                            {' '}
+                                            {row.autoFixNote}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </ToolArticleSection>
 
                 <ToolArticleSection id="json-formatter-how-to-use" title="How to Format JSON (Step-by-Step)">

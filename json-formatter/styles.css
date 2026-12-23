@@ -546,3 +546,124 @@
     transition: none;
   }
 }
+
+/* Guide table lives in the prerendered article, outside .jsonf-tool. */
+.jsonf-error-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid color-mix(in srgb, var(--color-border, #d7dde4) 90%, var(--cst-color-mix-neutral, white));
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface, #fff);
+}
+
+.jsonf-error-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring, 0 0 0 3px rgba(29, 112, 184, 0.2));
+}
+
+.jsonf-error-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-text, #1f2937);
+}
+
+.jsonf-error-table__caption {
+  caption-side: top;
+  padding: 0.75rem 1rem 0;
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #4b5563);
+}
+
+.jsonf-error-table th,
+.jsonf-error-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border, #d7dde4) 88%, var(--cst-color-mix-neutral, white));
+}
+
+.jsonf-error-table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #4b5563);
+  background: color-mix(in srgb, var(--cst-color-mix-neutral, white) 92%, var(--color-surface-subtle, #f5f7fa));
+}
+
+.jsonf-error-table tbody th {
+  font-weight: 700;
+  color: var(--color-text, #1f2937);
+}
+
+.jsonf-error-table tbody tr:last-child th,
+.jsonf-error-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.jsonf-error-table pre {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jsonf-error-table code {
+  font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .jsonf-error-table,
+  .jsonf-error-table tbody,
+  .jsonf-error-table tr,
+  .jsonf-error-table th,
+  .jsonf-error-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .jsonf-error-table thead {
+    display: none;
+  }
+
+  .jsonf-error-table__caption {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+
+  .jsonf-error-table tbody tr {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border, #d7dde4) 88%, var(--cst-color-mix-neutral, white));
+    background: color-mix(in srgb, var(--cst-color-mix-neutral, white) 94%, var(--color-surface-subtle, #f5f7fa));
+  }
+
+  .jsonf-error-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .jsonf-error-table tbody th,
+  .jsonf-error-table tbody td {
+    padding: 0.35rem 0;
+    border-bottom: 0;
+  }
+
+  .jsonf-error-table tbody th::before,
+  .jsonf-error-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary, #4b5563);
+  }
+}

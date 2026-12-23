@@ -1,6 +1,11 @@
 import { render } from 'preact';
+import { buildSiteHref } from '../common/siteBaseUrl';
 import { autoFixJSON, formatJson, locateJsonError } from './json-format-core';
 import {
+    BEAUTIFY_EXAMPLE_INPUT,
+    BEAUTIFY_EXAMPLE_MINIFIED,
+    BEAUTIFY_EXAMPLE_PRETTY,
+    COMMON_JSON_ERROR_ROWS,
     FAQ_ITEMS,
     FEATURE_LIST,
     HOWTO_STEPS,
@@ -179,5 +184,129 @@ describe('json-formatter content', () => {
         const questions = Array.from(root.querySelectorAll('.c-tool-faq__item')).map((node) => node.textContent);
         expect(questions.some((text) => text.includes('How do I check if JSON is valid?'))).toBe(true);
         expect(new Set(FAQ_ITEMS.map((item) => item.question)).size).toBe(FAQ_ITEMS.length);
+    });
+
+    it('locks the Beautify worked example to formatJson', () => {
+        expect(BEAUTIFY_EXAMPLE_PRETTY).toBe(formatJson({
+            input: BEAUTIFY_EXAMPLE_INPUT,
+            autoFix: true,
+            sortKeys: true,
+            indent: 2
+        }).formattedString);
+        expect(BEAUTIFY_EXAMPLE_MINIFIED).toBe(formatJson({
+            input: BEAUTIFY_EXAMPLE_INPUT,
+            autoFix: true,
+            sortKeys: true,
+            indent: 'minify'
+        }).formattedString);
+        expect(BEAUTIFY_EXAMPLE_PRETTY).toContain('\n  "currency": "USD"');
+        expect(BEAUTIFY_EXAMPLE_MINIFIED.includes('\n')).toBe(false);
+        expect(() => JSON.parse(BEAUTIFY_EXAMPLE_INPUT)).not.toThrow();
+    });
+
+    it('locks Common JSON Errors Auto Fix notes to formatJson', () => {
+        expect(COMMON_JSON_ERROR_ROWS).toHaveLength(6);
+        expect(COMMON_JSON_ERROR_ROWS.map((row) => row.id)).toEqual([
+            'trailing-comma',
+            'single-quotes',
+            'unquoted-keys',
+            'line-comment',
+            'unescaped-newline',
+            'missing-comma-bracket'
+        ]);
+
+        COMMON_JSON_ERROR_ROWS.forEach((row) => {
+            expect(() => JSON.parse(row.broken)).toThrow();
+            expect(() => JSON.parse(row.valid)).not.toThrow();
+
+            let repaired: string | null = null;
+            try {
+                repaired = formatJson({
+                    input: row.broken,
+                    autoFix: true,
+                    sortKeys: false,
+                    indent: 2
+                }).formattedString;
+            } catch {
+                repaired = null;
+            }
+
+            const expected = formatJson({
+                input: row.valid,
+                autoFix: false,
+                sortKeys: false,
+                indent: 2
+            }).formattedString;
+
+            expect(row.autoFixRepairs).toBe(repaired === expected);
+        });
+
+        expect(COMMON_JSON_ERROR_ROWS.filter((row) => row.autoFixRepairs).map((row) => row.id)).toEqual([
+            'trailing-comma',
+            'single-quotes',
+            'unquoted-keys'
+        ]);
+        expect(COMMON_JSON_ERROR_ROWS.filter((row) => !row.autoFixRepairs).map((row) => row.id)).toEqual([
+            'line-comment',
+            'unescaped-newline',
+            'missing-comma-bracket'
+        ]);
+        expect(autoFixJSON('{"name":"Ada",}')).toBe('{"name":"Ada"}');
+        expect(autoFixJSON("{'name':'Ada'}")).toBe('{"name":"Ada"}');
+        expect(autoFixJSON('{name:"Ada"}')).toBe('{"name":"Ada"}');
+        expect(autoFixJSON('{"name":"Ada"} // user')).toBe('{"name":"Ada"} // user');
+        expect(() => formatJson({
+            input: '{"note":"line1\nline2"}',
+            autoFix: true,
+            sortKeys: false,
+            indent: 2
+        })).toThrow(/Bad control character/);
+        expect(() => formatJson({
+            input: '{"name":"Ada" "id":1}',
+            autoFix: true,
+            sortKeys: false,
+            indent: 2
+        })).toThrow(/Expected ',' or '}'/);
+    });
+
+    it('renders the Beautify worked example, error table, and contextual links', () => {
+        document.body.innerHTML = '<div id="test-root"></div>';
+        const root = document.getElementById('test-root');
+
+        render(<JsonFormatterArticle />, root);
+
+        const beautify = root.querySelector('#json-formatter-beautify').closest('section');
+        expect(beautify.querySelector('h2').textContent).toBe('Beautify, Indent & Minify JSON: Worked Example');
+        const beautifyCodes = Array.from(beautify.querySelectorAll('pre code')).map((node) => node.textContent);
+        expect(beautifyCodes).toEqual([
+            BEAUTIFY_EXAMPLE_INPUT,
+            BEAUTIFY_EXAMPLE_PRETTY,
+            BEAUTIFY_EXAMPLE_MINIFIED
+        ]);
+        expect(beautify.textContent).toContain('2 spaces');
+        expect(beautify.textContent).toContain('4 spaces');
+        expect(beautify.textContent).toContain('Tab');
+        expect(beautify.textContent).toContain('Minified');
+        expect(beautify.querySelector(`a[href="${buildSiteHref('/json-editor/')}"]`)).not.toBeNull();
+        expect(beautify.querySelector(`a[href="${buildSiteHref('/diff-checker/')}"]`)).not.toBeNull();
+
+        const errors = root.querySelector('#json-formatter-common-errors').closest('section');
+        expect(errors.querySelector('h2').textContent).toBe('Common JSON Errors & How to Fix Them');
+        expect(errors.querySelector('.jsonf-error-table-wrap')).not.toBeNull();
+        const table = errors.querySelector('table.jsonf-error-table');
+        expect(table).not.toBeNull();
+        const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
+        expect(bodyRows).toHaveLength(COMMON_JSON_ERROR_ROWS.length);
+        COMMON_JSON_ERROR_ROWS.forEach((row, index) => {
+            const cells = bodyRows[index].querySelectorAll('th, td');
+            expect(cells[0].textContent).toBe(row.error);
+            expect(cells[1].textContent).toBe(row.broken);
+            expect(cells[2].textContent).toBe(row.valid);
+            expect(cells[3].textContent).toContain(row.autoFixRepairs ? 'Yes' : 'No');
+            expect(cells[3].textContent).toContain(row.autoFixNote);
+        });
+        expect(errors.querySelector(`a[href="${buildSiteHref('/diff-checker/')}"]`)).not.toBeNull();
+        expect(root.querySelector(`a[href="${buildSiteHref('/json-editor/')}"]`)).not.toBeNull();
+        expect(root.querySelector(`a[href="${buildSiteHref('/diff-checker/')}"]`)).not.toBeNull();
     });
 });
