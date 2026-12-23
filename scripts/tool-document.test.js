@@ -402,7 +402,7 @@ describe('tool document generation', () => {
         expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/data-format-converter/'));
         expect(tool.title).toBe('Data Format Converter');
         expect(tool.seoTitle).toBe('Data Format Converter JSON XML YAML Properties');
-        expect(tool.version).toBe('1.0.25');
+        expect(tool.version).toBe('1.0.26');
         expect(tool.description).toBe(description);
         expect(description.length).toBeLessThanOrEqual(155);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
@@ -487,7 +487,7 @@ describe('tool document generation', () => {
         expect(tool.publicPath).toBe('/json-formatter/');
         expect(tool.title).toBe('JSON Formatter');
         expect(tool.seoTitle).toBe('JSON Formatter, Validator & Beautifier Online');
-        expect(tool.version).toBe('1.0.29');
+        expect(tool.version).toBe('1.0.30');
         expect(tool.description).toBe(description);
         expect(description.length).toBe(119);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
@@ -669,7 +669,7 @@ describe('tool document generation', () => {
         expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/jwt-builder/'));
         expect(tool.title).toBe('JWT Builder');
         expect(tool.seoTitle).toBe('JWT Generator – Create JWT Tokens');
-        expect(tool.version).toBe('1.0.26');
+        expect(tool.version).toBe('1.0.27');
         expect(tool.description).toBe(description);
         expect(description.length).toBeLessThanOrEqual(155);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);

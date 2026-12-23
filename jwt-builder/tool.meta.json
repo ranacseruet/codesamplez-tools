@@ -1,6 +1,6 @@
 {
   "id": "jwt-builder-tool",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "title": "JWT Builder",
   "seoTitle": "JWT Generator – Create JWT Tokens",
   "description": "JWT Generator creates a signed JWT token in your browser. The secret generator fills a test secret of 32 characters for HS256. RS256 uses a private key.",

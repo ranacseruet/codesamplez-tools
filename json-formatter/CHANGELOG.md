@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.30] - 2026-12-22
+
+### JSON Formatter
+
+- Dev-only dependency security pin (domutils 4.1.2). Tool behavior is unchanged.
+
 ## [1.0.29] - 2026-12-22
 
 ### JSON Formatter
