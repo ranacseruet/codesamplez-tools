@@ -871,6 +871,44 @@ describe('Base64Converter UI (script.tsx)', () => {
             expect(elements.swapButton.disabled).toBe(true);
         });
 
+        test('should ignore an image preview error after the output is no longer an image', () => {
+            elements.input.value = IMAGE_DATA_URI;
+            elements.mode.value = 'decode';
+            converter.processInput();
+
+            const loader = converter.imagePreviewRequest.loader;
+            let outputKindReads = 0;
+            Object.defineProperty(converter, 'outputKind', {
+                configurable: true,
+                get() {
+                    outputKindReads += 1;
+                    return outputKindReads === 1 ? 'image' : 'text';
+                },
+                set() {}
+            });
+
+            loader.dispatchEvent(new Event('error'));
+
+            expect(elements.preview.hidden).toBe(false);
+            expect(converter.imagePreviewRequest.loader).toBe(loader);
+        });
+
+        test('should report a conversion only once when a later success step throws', () => {
+            const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+            converter.copyButtonInstance.forceUpdateVisibility
+                .mockImplementationOnce(() => {})
+                .mockImplementationOnce(() => {
+                    throw new Error('visibility failed');
+                });
+
+            elements.input.value = 'Hello';
+            elements.mode.value = 'encode';
+            converter.processInput();
+
+            expect(elements.status.textContent).toContain('visibility failed');
+            consoleErrorSpy.mockRestore();
+        });
+
         test('should fall back to a binary placeholder when an image preview fails to load', () => {
             elements.input.value = IMAGE_DATA_URI;
             elements.mode.value = 'decode';

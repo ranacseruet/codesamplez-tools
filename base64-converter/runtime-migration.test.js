@@ -193,6 +193,77 @@ describe('Base64 Converter Preact runtime', () => {
     expect(document.getElementById('base64converter-recovery').hidden).toBe(true);
   });
 
+  it('syncs mode tabs, copies output, and hides the empty-state wrapper', async () => {
+    new Base64ConverterToolUI();
+    await flushEffects();
+
+    const decodeTab = document.getElementById('base64converter-mode-decode');
+    fireEvent.click(decodeTab);
+    expect(document.getElementById('base64converter-mode').value).toBe('decode');
+    expect(decodeTab.getAttribute('aria-selected')).toBe('true');
+
+    decodeTab.removeAttribute('data-b64-mode');
+    fireEvent.click(decodeTab);
+    expect(document.getElementById('base64converter-mode').value).toBe('auto');
+
+    const mode = document.getElementById('base64converter-mode');
+    mode.value = 'encode';
+    fireEvent.change(mode);
+    expect(document.getElementById('base64converter-mode-encode').getAttribute('aria-selected')).toBe('true');
+
+    const result = document.getElementById('base64converter-result');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'copy-button-wrapper';
+    result.parentNode.insertBefore(wrapper, result);
+    wrapper.appendChild(result);
+
+    const input = document.getElementById('base64converter-input');
+    const convert = document.getElementById('base64converter-convert');
+    fireEvent.click(convert);
+    await flushEffects();
+    expect(document.getElementById('base64converter-empty-state').hidden).toBe(false);
+    expect(wrapper.hidden).toBe(true);
+
+    fireEvent.input(input, { target: { value: 'Hello World' } });
+    mode.value = 'encode';
+    fireEvent.click(convert);
+    await flushEffects();
+    expect(document.getElementById('base64converter-empty-state').hidden).toBe(true);
+    expect(wrapper.hidden).toBe(false);
+    expect(result.value).toBe('SGVsbG8gV29ybGQ=');
+
+    const copyButton = document.getElementById('base64converter-copy-output');
+    Object.defineProperty(global.navigator, 'clipboard', {
+      value: { writeText: jest.fn().mockResolvedValue(undefined) },
+      writable: true,
+      configurable: true
+    });
+    jest.useFakeTimers();
+    fireEvent.click(copyButton);
+    await flushEffects();
+    expect(copyButton.textContent).toBe('Copied!');
+    jest.advanceTimersByTime(1200);
+    expect(copyButton.textContent).toBe('Copy');
+    jest.useRealTimers();
+
+    result.value = '';
+    fireEvent.click(copyButton);
+    await flushEffects();
+    expect(copyButton.textContent).toBe('Copy');
+
+    result.value = 'SGVsbG8gV29ybGQ=';
+    navigator.clipboard.writeText.mockRejectedValue(new Error('denied'));
+    document.execCommand = jest.fn(() => false);
+    fireEvent.click(copyButton);
+    await flushEffects();
+    await flushEffects();
+    expect(NotificationManager.show).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to copy output.'),
+      3000,
+      { type: 'error' }
+    );
+  });
+
   it('uses prerendered root fallback and throws if no root exists', async () => {
     document.body.innerHTML = '<div id="base64converter-tool"></div>';
     new Base64ConverterToolUI('#missing-root');

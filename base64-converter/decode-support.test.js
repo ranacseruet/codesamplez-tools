@@ -40,4 +40,21 @@ describe('base64 decode support', () => {
         expect(repairDecodeInput(withNewline)).toBe(DECODE_SAMPLE_UTF8_PAYLOAD);
         expect(codec.decodeText(repairDecodeInput(withNewline), 'utf8')).toBe(DECODE_SAMPLE_UTF8_TEXT);
     });
+
+    it('explains padding that is present but the wrong length', () => {
+        const wrongPadding = `${DECODE_SAMPLE_UTF8_PAYLOAD}=`;
+        expect(wrongPadding.length % 4).not.toBe(0);
+        expect(codec.isBase64(wrongPadding)).toBe(false);
+
+        const inspection = inspectDecodeInput(wrongPadding);
+        expect(inspection.paddingLengthWrong).toBe(true);
+        expect(describeDecodeFailure(wrongPadding)).toContain('padding is the wrong length');
+        expect(repairDecodeInput(wrongPadding)).toBe(DECODE_SAMPLE_UTF8_PAYLOAD);
+    });
+
+    it('explains URL-safe characters on a payload that still fails to decode', () => {
+        const urlSafeBroken = 'SGVs_bG8===';
+        expect(inspectDecodeInput(urlSafeBroken).hasUrlSafeChars).toBe(true);
+        expect(describeDecodeFailure(urlSafeBroken)).toContain('mapped back to `+` and `/`');
+    });
 });
