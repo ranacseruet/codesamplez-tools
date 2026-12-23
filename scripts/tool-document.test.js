@@ -724,15 +724,15 @@ describe('tool document generation', () => {
         const html = generateToolDocument('base64-converter-tool');
         const tool = getToolById('base64-converter-tool');
         const document = new JSDOM(html).window.document;
-        const description = 'Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.';
+        const description = 'Decode Base64 instantly in your browser. UTF-8 and Unicode text plus Base64URL supported. Encode text or files too. Input is processed in the browser.';
 
         expect(document.title).toBe('Base64 Decode and Encode Online | CodeSamplez');
         expect(document.title.length).toBeLessThanOrEqual(DOCUMENT_TITLE_MAX_LENGTH);
         expect(document.title.endsWith(' | CodeSamplez')).toBe(true);
-        expect(document.querySelector('h1').textContent).toBe('Base64 Converter');
+        expect(document.querySelector('h1').textContent).toBe('Base64 Decode & Encode');
         expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/base64-converter/'));
-        expect(document.querySelector('meta[property="og:title"]').getAttribute('content')).toBe('Base64 Converter');
-        expect(document.querySelector('meta[name="twitter:title"]').getAttribute('content')).toBe('Base64 Converter');
+        expect(document.querySelector('meta[property="og:title"]').getAttribute('content')).toBe('Base64 Decode & Encode');
+        expect(document.querySelector('meta[name="twitter:title"]').getAttribute('content')).toBe('Base64 Decode & Encode');
         expect(tool.description).toBe(description);
         expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
         expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(description);
@@ -746,7 +746,10 @@ describe('tool document generation', () => {
         expect(html).toContain('"name":"Why does my decoded text look garbled?"');
         expect(html).toContain('"name":"Is Base64 encryption?"');
         expect(html).toContain('"name":"How do I convert an image to Base64?"');
+        expect(html).toContain('"name":"Why did Base64 decode fail?"');
         expect(html).toContain('Worked Example: Encode and Decode');
+        expect(html).toContain(`href="${buildSiteHref('/json-formatter/')}"`);
+        expect(html).toContain(`href="${buildSiteHref('/text-analyzer/')}"`);
         expect(html).toContain('Decode or Encode Base64 in Code');
         expect(html).toContain('Base64 vs Base64URL');
         expect(html).toContain('Image to Base64 and Data URIs');
@@ -766,13 +769,13 @@ describe('tool document generation', () => {
         expect(html).toContain('id="related-tools-compact-heading"');
         expect(html).toContain('id="related-tools-heading"');
         expect(html).toContain('Next step');
-        expect(html).toContain('Common follow-ons after using the Base64 Converter.');
+        expect(html).toContain('Common follow-ons after using the Base64 Decode &amp; Encode.');
         // Pair-specific handoff copy, not the target tool's SEO meta description.
         expect(html).toContain('Decode a JWT instead of raw Base64');
         expect(html).toContain(`href="${buildSiteHref('/jwt-decoder/')}"`);
         expect(html).toContain(buildSiteAssetUri('/base64-converter/images/featured.png'));
         expect(html).toContain('"@type":"WebSite"');
-        expect(html).toContain('"name":"Base64 Converter"');
+        expect(html).toContain('"name":"Base64 Decode & Encode"');
         expect(html).toContain('"keywords":"base64, encode, decode, text, files"');
     });
 

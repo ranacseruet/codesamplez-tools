@@ -15,6 +15,11 @@ import { hydrate, render } from 'preact';
 import { mountToolShell } from '../common/app-shell/mountToolShell';
 import { registerTutorialLinkClickAnalytics } from '../common/tool-article/tutorial-link-analytics';
 import toolMetadata from './tool.meta.json';
+import {
+    DECODE_SAMPLE_PRESETS,
+    describeDecodeFailure,
+    repairDecodeInput
+} from './decode-support';
 
 const BASE64_DATA_URL_REGEX = /^data:([a-zA-Z0-9/\-+.-\w]+)?(?:;charset=([a-zA-Z0-9/\-+.-\w]+))?;base64,(.*)$/;
 
@@ -414,6 +419,94 @@ function updateSwapButton(converter: Base64ConverterInstance): void {
         isFileUploadPlaceholder(converter.elements.input.value);
 }
 
+function queryOptionalElement<T extends HTMLElement>(id: string): T | null {
+    const element = document.getElementById(id);
+    return element instanceof HTMLElement ? (element as T) : null;
+}
+
+function syncModeTabs(mode: string): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-b64-mode]').forEach((button) => {
+        const isActive = button.dataset.b64Mode === mode;
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        button.tabIndex = isActive ? 0 : -1;
+    });
+}
+
+function setEmptyStateVisible(visible: boolean): void {
+    const emptyState = queryOptionalElement('base64converter-empty-state');
+    if (!emptyState) {
+        return;
+    }
+    emptyState.hidden = !visible;
+    const result = document.getElementById('base64converter-result');
+    const wrapper = result?.closest('.copy-button-wrapper') as HTMLElement | null;
+    if (result && visible) {
+        result.hidden = true;
+        if (wrapper) {
+            wrapper.hidden = true;
+        }
+    } else if (result && !visible) {
+        const preview = document.getElementById('base64converter-image-preview');
+        const previewVisible = Boolean(preview && !(preview as HTMLImageElement).hidden);
+        result.hidden = previewVisible;
+        if (wrapper) {
+            wrapper.hidden = previewVisible;
+        }
+    }
+}
+
+function setRecoveryVisible(visible: boolean, message = ''): void {
+    const banner = queryOptionalElement('base64converter-recovery');
+    const copy = queryOptionalElement('base64converter-recovery-copy');
+    const inputStatus = queryOptionalElement('base64converter-input-status');
+    const input = document.getElementById('base64converter-input');
+
+    if (banner) {
+        banner.hidden = !visible;
+        banner.classList.toggle('status-error', visible);
+    }
+    if (copy) {
+        copy.textContent = visible ? message : '';
+    }
+    if (inputStatus) {
+        inputStatus.textContent = visible ? message : '';
+        inputStatus.classList.toggle('error', visible);
+    }
+    if (input instanceof HTMLTextAreaElement) {
+        input.classList.toggle('c-input--error', visible);
+        input.setAttribute('aria-invalid', visible ? 'true' : 'false');
+    }
+}
+
+function updateStatsPanel(converter: Base64ConverterInstance): void {
+    const inputStat = queryOptionalElement('base64converter-stat-input');
+    const outputStat = queryOptionalElement('base64converter-stat-output');
+    const actionStat = queryOptionalElement('base64converter-stat-action');
+    const inputValue = converter.elements.input.value;
+    const outputValue = readOutputText(converter.elements.result);
+
+    if (inputStat) {
+        inputStat.textContent = `${inputValue.length} characters`;
+    }
+    if (outputStat) {
+        outputStat.textContent = outputValue ? `${outputValue.length} characters` : '—';
+    }
+    if (actionStat) {
+        actionStat.textContent = converter.lastConversionDirection
+            ? converter.lastConversionDirection === 'decode' ? 'Decoded' : 'Encoded'
+            : 'Ready';
+    }
+}
+
+function updateWorkbenchChrome(converter: Base64ConverterInstance): void {
+    const outputValue = readOutputText(converter.elements.result);
+    const previewVisible = converter.outputKind === 'image';
+    setEmptyStateVisible(!outputValue.trim() && !previewVisible);
+    updateStatsPanel(converter);
+    syncModeTabs(converter.elements.mode.value);
+}
+
 function resetOutputState(converter: Base64ConverterInstance): void {
     converter.clearUploadPreview();
     converter.imagePreviewMetaBase = null;
@@ -427,6 +520,8 @@ function resetOutputState(converter: Base64ConverterInstance): void {
     writeOutputText(converter.elements.result, '');
     converter.copyButtonInstance.forceUpdateVisibility();
     updateSwapButton(converter);
+    setRecoveryVisible(false);
+    updateWorkbenchChrome(converter);
 }
 
 const BASE64_CONVERTER_ELEMENT_IDS = {
@@ -671,9 +766,11 @@ const createConverter = (): Base64ConverterInstance => {
                 writeOutputText(this.elements.result, resultText);
                 setImagePreviewVisible(this, outputKind === 'image', imagePreviewSource);
                 this.elements.status.textContent = '';
+                setRecoveryVisible(false);
                 // Update CopyButton visibility directly
                 this.copyButtonInstance.forceUpdateVisibility();
                 updateSwapButton(this);
+                updateWorkbenchChrome(this);
                 if (statusActionMessage === 'Decoded' && outputKind === 'image' && detectedMimeType && isImageMimeType(detectedMimeType)) {
                     NotificationManager.show(`${statusActionMessage}. MIME: ${detectedMimeType}. Image preview available.`, 2000, { type: 'success' });
                 } else if (statusActionMessage === 'Decoded' && outputKind === 'image' && inferredMimeType) {
@@ -704,8 +801,9 @@ const createConverter = (): Base64ConverterInstance => {
                     errorMessage = 'Invalid UCS-2 sequence - Input may be corrupted or not UCS-2 text.';
                 } else if (message.includes('UTF-8')) {
                     errorMessage = 'Invalid UTF-8 sequence - Input may be corrupted or not UTF-8 text. Try a different encoding, or Download if binary.';
-                } else if (message.includes('Invalid base64 input string')) {
-                    errorMessage = 'Invalid base64 input';
+                } else if (message.includes('Invalid base64 input string') || message.includes('Invalid base64 string')) {
+                    errorMessage = describeDecodeFailure(this.elements.input.value);
+                    setRecoveryVisible(true, errorMessage);
                 } else if (message.includes('Invalid Data URI format')) {
                     errorMessage = 'Invalid Data URI format.';
                 } else if (message.includes('empty')) {
@@ -717,6 +815,7 @@ const createConverter = (): Base64ConverterInstance => {
                 // v4 contract: all errors surface inline in the status chip;
                 // toasts are reserved for success confirmations.
                 this.elements.status.textContent = errorMessage;
+                updateWorkbenchChrome(this);
             }
         },
 
@@ -969,68 +1068,170 @@ export default createConverter;
 export function Base64ConverterApp() {
     return (
         <div id="base64converter-tool" className="tool-container b64-tool c-tool-stack">
-            <div className="o-controls b64-settings-panel c-surface-card">
-                <div className="u-flex u-gap-sm b64-settings-row">
+            <div className="c-workbench c-workbench--two-col b64-workbench">
+                <div className="b64-toolbar c-action-strip c-toolbar">
+                    <div className="c-tab-list" role="tablist" aria-label="Conversion Mode">
+                        <button
+                            type="button"
+                            id="base64converter-mode-auto"
+                            className="c-tab-button active"
+                            role="tab"
+                            data-b64-mode="auto"
+                            aria-selected="true"
+                        >
+                            Auto Detect
+                        </button>
+                        <button
+                            type="button"
+                            id="base64converter-mode-encode"
+                            className="c-tab-button"
+                            role="tab"
+                            data-b64-mode="encode"
+                            aria-selected="false"
+                            tabIndex={-1}
+                        >
+                            Encode
+                        </button>
+                        <button
+                            type="button"
+                            id="base64converter-mode-decode"
+                            className="c-tab-button"
+                            role="tab"
+                            data-b64-mode="decode"
+                            aria-selected="false"
+                            tabIndex={-1}
+                        >
+                            Decode
+                        </button>
+                    </div>
                     <select
                         id="base64converter-mode"
-                        className="tool-container select c-input b64-select"
+                        className="u-visually-hidden"
                         aria-label="Conversion Mode"
                         defaultValue="auto"
+                        tabIndex={-1}
                     >
                         <option value="auto">Auto Detect</option>
                         <option value="encode">Encode</option>
                         <option value="decode">Decode</option>
                     </select>
-
-                    <select
-                        id="base64converter-encoding"
-                        className="tool-container select c-input b64-select"
-                        aria-label="Character Encoding"
-                        defaultValue="utf8"
-                    >
-                        <option value="utf8">UTF-8</option>
-                        <option value="ascii">ASCII</option>
-                        <option value="iso88591">ISO-8859-1</option>
-                        <option value="ucs2">UCS-2</option>
-                    </select>
-                </div>
-            </div>
-
-            <div className="u-flex u-gap-lg b64-panels">
-                <div className="o-panel b64-panel c-surface-card c-surface-panel">
-                    <div className="o-panel-header b64-panel-header c-surface-panel__header">
-                        <h3>Input</h3>
-                    </div>
-                    <textarea
-                        id="base64converter-input"
-                        className="c-input c-input--textarea b64-textarea b64-input"
-                        placeholder="Enter text to encode or decode, or drop a file..."
-                        aria-label="Input text"
-                    />
-                </div>
-
-                <div className="b64-swap-action">
-                    <button
-                        type="button"
-                        id="base64converter-swap"
-                        className="c-button c-button--secondary c-button--small b64-swap-button"
-                        title="Swap Input and Output"
-                        aria-label="Swap Input and Output"
-                        aria-controls="base64converter-input base64converter-result"
-                        disabled
-                    >
-                        Swap ⇄
+                    <label className="b64-encoding-field" htmlFor="base64converter-encoding">
+                        Encoding
+                        <select
+                            id="base64converter-encoding"
+                            className="tool-container select c-input b64-select"
+                            aria-label="Character Encoding"
+                            defaultValue="utf8"
+                        >
+                            <option value="utf8">UTF-8</option>
+                            <option value="ascii">ASCII</option>
+                            <option value="iso88591">ISO-8859-1</option>
+                            <option value="ucs2">UCS-2</option>
+                        </select>
+                    </label>
+                    <span className="c-toolbar__spacer" />
+                    <button type="button" id="base64converter-convert" className="c-button b64-convert-button">
+                        Convert
+                        <span className="c-kbd" aria-hidden="true">⌘⏎</span>
                     </button>
                 </div>
 
-                <div className="o-panel b64-panel c-surface-card c-surface-panel">
+                <div className="b64-preset-bar c-toolbar c-surface-card" role="group" aria-label="Decode samples">
+                    <p className="b64-preset-label">Decode a sample</p>
+                    {DECODE_SAMPLE_PRESETS.map((preset) => (
+                        <button
+                            key={preset.id}
+                            type="button"
+                            id={`base64converter-preset-${preset.id}`}
+                            className="c-button c-button--secondary b64-preset-button"
+                            data-b64-preset={preset.id}
+                        >
+                            <span className="b64-preset-button__label">{preset.label}</span>
+                            <span className="b64-preset-button__hint">{preset.hint}</span>
+                        </button>
+                    ))}
+                    <button type="button" id="base64converter-load-sample" className="c-button c-button--ghost b64-load-sample-button">
+                        Encode sample
+                    </button>
+                </div>
+
+                <section className="o-panel b64-panel c-surface-card c-surface-panel b64-input-panel" aria-labelledby="base64converter-input-heading">
                     <div className="o-panel-header b64-panel-header c-surface-panel__header">
-                        <h3>Output</h3>
+                        <h3 id="base64converter-input-heading">Input</h3>
+                        <button
+                            type="button"
+                            id="base64converter-swap"
+                            className="c-button c-button--secondary c-button--small b64-swap-button"
+                            title="Swap Input and Output"
+                            aria-label="Swap Input and Output"
+                            aria-controls="base64converter-input base64converter-result"
+                            disabled
+                        >
+                            Swap ⇄
+                        </button>
+                    </div>
+                    <textarea
+                        id="base64converter-input"
+                        className="c-input c-input--textarea c-editor-fill b64-textarea b64-input"
+                        placeholder="Paste Base64 to decode, or text to encode. You can also drop a file."
+                        aria-label="Input text"
+                        aria-describedby="base64converter-input-status"
+                    />
+                    <div
+                        id="base64converter-input-status"
+                        className="c-input-status b64-input-status"
+                        role="status"
+                        aria-live="polite"
+                    />
+                    <div id="base64converter-recovery" className="c-status-banner b64-recovery" hidden>
+                        <p id="base64converter-recovery-copy" className="b64-recovery-copy" />
+                        <button
+                            type="button"
+                            id="base64converter-fix-decode"
+                            className="c-button c-button--secondary"
+                        >
+                            Fix and decode
+                        </button>
+                    </div>
+                </section>
+
+                <section className="o-panel b64-panel c-surface-card c-surface-panel b64-output-panel" aria-labelledby="base64converter-output-heading">
+                    <div className="o-panel-header b64-panel-header c-surface-panel__header">
+                        <h3 id="base64converter-output-heading">Output</h3>
+                        <div className="b64-output-toolbar">
+                            <span id="base64converter-status" className="b64-status-text c-status-chip" aria-live="polite" />
+                            <button
+                                type="button"
+                                id="base64converter-copy-output"
+                                className="c-button c-button--secondary"
+                            >
+                                Copy
+                            </button>
+                            <button
+                                type="button"
+                                id="base64converter-download-decoded"
+                                className="c-button c-button--secondary c-button--icon-download b64-download-button"
+                                disabled
+                            >
+                                Download
+                            </button>
+                        </div>
                     </div>
                     <div className="b64-output-well">
+                        <div id="base64converter-empty-state" className="c-empty-state">
+                            <span className="c-empty-state__icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <path d="M14 2v6h6" />
+                                    <path d="M9 13h6M9 17h6" />
+                                </svg>
+                            </span>
+                            <p className="c-empty-state__message">Decoded or encoded output will appear here</p>
+                            <p className="c-empty-state__hint">Paste Base64, load a decode sample, or encode text.</p>
+                        </div>
                         <textarea
                             id="base64converter-result"
-                            className="c-input c-input--textarea b64-textarea b64-output"
+                            className="c-input c-input--textarea c-code-output b64-textarea b64-output"
                             readOnly
                             aria-label="Output text"
                             placeholder="Converted output will appear here..."
@@ -1060,47 +1261,39 @@ export function Base64ConverterApp() {
                             hidden
                         />
                     </div>
-                </div>
+                </section>
             </div>
 
-            <div className="u-flex u-mt-md b64-action-row c-action-strip">
-                <div className="u-flex u-gap-sm b64-file-action">
-                    <button type="button" id="base64converter-load-sample" className="c-button c-button--ghost b64-load-sample-button">
-                        Load Sample
-                    </button>
-                    <FileUploadButton
-                        id="base64converter-file"
-                        className="c-button c-button--secondary b64-upload-button"
-                    />
-                    <button
-                        type="button"
-                        id="base64converter-share"
-                        className="c-button c-button--secondary c-button--icon-share b64-share-button"
-                    >
-                        Share
-                    </button>
-                </div>
-                <span className="c-toolbar__spacer" />
-                <button type="button" id="base64converter-convert" className="c-button b64-convert-button">
-                    Convert
-                    <span className="c-kbd" aria-hidden="true">⌘⏎</span>
-                </button>
+            <div className="b64-action-row c-action-strip c-toolbar">
+                <FileUploadButton
+                    id="base64converter-file"
+                    className="c-button c-button--secondary b64-upload-button"
+                />
                 <button
                     type="button"
-                    id="base64converter-download-decoded"
-                    className="c-button c-button--secondary c-button--icon-download b64-download-button"
-                    disabled
+                    id="base64converter-share"
+                    className="c-button c-button--secondary c-button--icon-share b64-share-button"
                 >
-                    Download
+                    Share
                 </button>
             </div>
 
-            <div className="o-controls b64-status-panel c-surface-card">
-                <span id="base64converter-status" className="b64-status-text c-status-chip" aria-live="polite" />
+            <div className="c-stats-panel b64-stats-panel c-surface-card">
+                <div className="c-stat-row">
+                    <span>Input</span>
+                    <span id="base64converter-stat-input">0 characters</span>
+                </div>
+                <div className="c-stat-row">
+                    <span>Output</span>
+                    <span id="base64converter-stat-output">—</span>
+                </div>
+                <div className="c-stat-row">
+                    <span>Last action</span>
+                    <span id="base64converter-stat-action">Ready</span>
+                </div>
             </div>
 
             <div id="notification" className="c-notification" role="status" aria-live="polite" />
-
         </div>
     );
 }
@@ -1178,6 +1371,7 @@ function initializeBase64ConverterDom(): Base64ConverterInstance | null {
     converter.copyButtonInstance = new CopyButton(typedElements.result as HTMLTextAreaElement | HTMLInputElement | HTMLPreElement);
     setImagePreviewVisible(converter, false);
     updateSwapButton(converter);
+    updateWorkbenchChrome(converter);
 
     if (browserWindow) {
         browserWindow.base64ConverterInstance = converter;
@@ -1228,13 +1422,29 @@ function initializeBase64ConverterDom(): Base64ConverterInstance | null {
         converter.elements.downloadDecodedButton.disabled = !inputValue.trim();
         converter.copyButtonInstance.forceUpdateVisibility();
         updateSwapButton(converter);
+        setRecoveryVisible(false);
+        updateWorkbenchChrome(converter);
     };
     typedElements.swapButton.addEventListener('click', swapHandler);
+
+    const applyMode = (mode: string) => {
+        typedElements.mode.value = mode;
+        syncModeTabs(mode);
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-b64-mode]').forEach((button) => {
+        button.addEventListener('click', () => {
+            applyMode(button.dataset.b64Mode || 'auto');
+        });
+    });
+    typedElements.mode.addEventListener('change', () => {
+        syncModeTabs(typedElements.mode.value);
+    });
 
     const sampleHandler = () => {
         // Load Sample always demonstrates a valid encode: reset the mode to
         // Auto so a plain-text sample isn't fed to Decode (which would error).
-        converter.elements.mode.value = 'auto';
+        applyMode('auto');
         converter.elements.input.value = 'Hello from CodeSamplez Tools!';
         converter.processInput('sample');
     };
@@ -1242,6 +1452,51 @@ function initializeBase64ConverterDom(): Base64ConverterInstance | null {
     if (sampleButton) {
         sampleButton.addEventListener('click', sampleHandler);
     }
+
+    DECODE_SAMPLE_PRESETS.forEach((preset) => {
+        const button = document.getElementById(`base64converter-preset-${preset.id}`);
+        if (!button) {
+            return;
+        }
+        button.addEventListener('click', () => {
+            applyMode('decode');
+            typedElements.encoding.value = 'utf8';
+            converter.elements.input.value = preset.payload;
+            converter.processInput('sample');
+        });
+    });
+
+    const fixDecodeButton = document.getElementById('base64converter-fix-decode');
+    if (fixDecodeButton) {
+        fixDecodeButton.addEventListener('click', () => {
+            applyMode('decode');
+            converter.elements.input.value = repairDecodeInput(converter.elements.input.value);
+            converter.processInput();
+        });
+    }
+
+    const copyOutputButton = document.getElementById('base64converter-copy-output');
+    if (copyOutputButton) {
+        copyOutputButton.addEventListener('click', () => {
+            const outputValue = readOutputText(typedElements.result);
+            if (!outputValue.trim()) {
+                return;
+            }
+            void copyTextToClipboard(outputValue).then(() => {
+                copyOutputButton.textContent = 'Copied!';
+                window.setTimeout(() => {
+                    copyOutputButton.textContent = 'Copy';
+                }, 1200);
+            }).catch((error: unknown) => {
+                const message = error instanceof Error ? error.message : String(error);
+                NotificationManager.show(`Failed to copy output. ${message}`, 3000, { type: 'error' });
+            });
+        });
+    }
+
+    typedElements.input.addEventListener('input', () => {
+        updateStatsPanel(converter);
+    });
 
     const handleRawFile = (file: File, detail: LoadedFileDetail) => {
         // Uploads show no success toast of their own, so a multi-file drop

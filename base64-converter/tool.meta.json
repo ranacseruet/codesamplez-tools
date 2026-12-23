@@ -1,9 +1,9 @@
 {
   "id": "base64-converter-tool",
-  "version": "1.0.27",
-  "title": "Base64 Converter",
+  "version": "1.0.28",
+  "title": "Base64 Decode & Encode",
   "seoTitle": "Base64 Decode and Encode Online",
-  "description": "Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.",
+  "description": "Decode Base64 instantly in your browser. UTF-8 and Unicode text plus Base64URL supported. Encode text or files too. Input is processed in the browser.",
   "catalogGroupId": "encoders-decoders",
   "catalogOrder": 1,
   "indexDescription": "Convert text and files to Base64 encoding and decode Base64 strings back to their original format. Supports multiple encodings and file uploads.",

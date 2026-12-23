@@ -149,6 +149,10 @@ const DEFAULT_FAIL_PERCENT = 10;
 // `timestamp-converter-tool` (60,491 -> 74,594) was refreshed for the workbench
 // polish (issue #200): live clock, segmented mode and unit controls, and
 // per-field result rows. The main bundle crossed the fail line.
+//
+// `base64-converter-tool` (87,888 -> 99,694) was refreshed for the decode-first
+// workbench (issue #238): mode tabs, sample presets, recovery actions, stats,
+// and empty-state chrome. The main bundle crossed the fail line.
 /** @type {Readonly<Record<string, number>>} */
 const JS_RAW_BASELINES = Object.freeze({
     'js-minifier-tool': 55220,
@@ -156,7 +160,7 @@ const JS_RAW_BASELINES = Object.freeze({
     'diff-checker-tool': 107916,
     'jwt-builder-tool': 81269,
     'jwt-decoder-tool': 76894,
-    'base64-converter-tool': 87888,
+    'base64-converter-tool': 99694,
     'json-formatter-tool': 79477,
     'json-editor-tool': 70450,
     'css-minifier-tool': 69713,
