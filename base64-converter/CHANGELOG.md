@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.28] - 2026-12-23
+
+### Base64 Converter
+
+- Decode-first H1, CTR meta description, one-click decode samples, clearer decode recovery, and inline guide links to JSON Formatter, JWT Decoder, and Text Analyzer. The `/base64-converter/` URL is unchanged.
+
 ## [1.0.27] - 2026-12-22
 
 ### Base64 Converter

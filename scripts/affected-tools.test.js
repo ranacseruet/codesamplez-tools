@@ -79,9 +79,9 @@ describe('tool metadata discovery', () => {
       }),
       expect.objectContaining({
         id: 'base64-converter-tool',
-        version: '1.0.27',
-        title: 'Base64 Converter',
-        description: 'Decode Base64 online, or encode text and files to Base64. Runs in your browser with UTF-8, image data URIs, and Base64URL input. Nothing is uploaded.'
+        version: '1.0.28',
+        title: 'Base64 Decode & Encode',
+        description: 'Decode Base64 instantly in your browser. UTF-8 and Unicode text plus Base64URL supported. Encode text or files too. Input is processed in the browser.'
       }),
       expect.objectContaining({
         id: 'uuid-generator-tool',

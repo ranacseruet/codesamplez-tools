@@ -78,11 +78,13 @@ describe('generic tool prerender helpers', () => {
         expect(appMarkup).toContain('id="base64converter-swap"');
         // Article content is prerendered outside the app root (#327),
         // so the interactive bundle no longer carries the static tree.
-        expect(afterMarkup).toContain('Base64 Converter is a free online tool to quickly encode or decode text and files in Base64 format.');
+        expect(afterMarkup).toContain('Decode Base64 instantly in your browser, including UTF-8 and Unicode text and Base64URL');
         // The invariant this migration exists for: the article tree must NOT
         // be in the hydrated app markup. Without this, re-adding <Intro/> to a
         // component passes every positive assertion.
-        expect(appMarkup).not.toContain('Base64 Converter is a free online tool to quickly encode or decode text and files in Base64 format.');
+        expect(appMarkup).not.toContain('Decode Base64 instantly in your browser, including UTF-8 and Unicode text and Base64URL');
+        expect(appMarkup).toContain('c-workbench c-workbench--two-col');
+        expect(appMarkup).toContain('base64converter-preset-utf8');
         expect(afterMarkup).toContain('What is Base64 encoding and why use it?');
         expect(afterMarkup).toContain('Worked Example: Encode and Decode');
         expect(afterMarkup).toContain('Decode or Encode Base64 in Code');
@@ -354,7 +356,7 @@ describe('generic tool prerender helpers', () => {
         const markup = renderRelatedToolsPrerenderMarkup('image-editor');
 
         expect(markup).toContain('id="related-tools-heading"');
-        expect(markup).toContain('Base64 Converter');
+        expect(markup).toContain('Base64 Decode &amp; Encode');
         expect(markup).toContain('QR Code Generator');
         expect(markup).toContain('Encode the edited image as Base64');
         expect(markup).toContain(`href="${buildSiteHref('/base64-converter/')}"`);
@@ -367,7 +369,7 @@ describe('generic tool prerender helpers', () => {
         expect(markup).toContain('id="related-tools-compact-heading"');
         expect(markup).toContain('Related tools');
         expect(markup).toContain('JWT Builder');
-        expect(markup).toContain('Base64 Converter');
+        expect(markup).toContain('Base64 Decode &amp; Encode');
         expect(markup).toContain(`href="${buildSiteHref('/jwt-builder/')}"`);
         expect(markup).toContain(`href="${buildSiteHref('/base64-converter/')}"`);
         expect(markup.match(/<a /g)).toHaveLength(3);
@@ -378,7 +380,7 @@ describe('generic tool prerender helpers', () => {
 
         expect(markup).toContain('id="related-tools-heading"');
         expect(markup).toContain('JWT Builder');
-        expect(markup).toContain('Base64 Converter');
+        expect(markup).toContain('Base64 Decode &amp; Encode');
         expect(markup).toContain(`href="${buildSiteHref('/jwt-builder/')}"`);
         expect(markup).toContain(`href="${buildSiteHref('/base64-converter/')}"`);
 

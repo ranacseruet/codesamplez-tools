@@ -52,6 +52,12 @@ import { NotificationManager } from '../common/notification-manager';
 import CopyButton from '../common/copy-button/CopyButton';
 import { SITE_BASE_URL, buildSiteHref } from '../common/siteBaseUrl';
 import { Base64ConverterToolUI } from './script';
+import {
+  DECODE_SAMPLE_JSON_TEXT,
+  DECODE_SAMPLE_TOKEN_TEXT,
+  DECODE_SAMPLE_UTF8_PAYLOAD,
+  DECODE_SAMPLE_UTF8_TEXT
+} from './decode-support';
 
 describe('Base64 Converter Preact runtime', () => {
   const flush = () => Promise.resolve();
@@ -80,6 +86,10 @@ describe('Base64 Converter Preact runtime', () => {
     expect(document.getElementById('base64converter-image-preview')?.hidden).toBe(true);
     expect(document.getElementById('base64converter-swap')?.disabled).toBe(true);
     expect(document.querySelectorAll('#base64converter-tool h1')).toHaveLength(0);
+    expect(document.querySelector('.c-workbench.c-workbench--two-col')).not.toBeNull();
+    expect(document.getElementById('base64converter-preset-utf8')).not.toBeNull();
+    expect(document.getElementById('base64converter-preset-json')).not.toBeNull();
+    expect(document.getElementById('base64converter-preset-token')).not.toBeNull();
     expect(window.base64ConverterInstance).toBe(ui.converter);
   });
 
@@ -151,6 +161,38 @@ describe('Base64 Converter Preact runtime', () => {
     expect(result.textContent).toBe('SABlAGwAbABvAA==');
   });
 
+  it('decodes each sample preset and recovers from wrapped Base64', async () => {
+    new Base64ConverterToolUI();
+    await flushEffects();
+
+    fireEvent.click(document.getElementById('base64converter-preset-utf8'));
+    await flushEffects();
+    expect(document.getElementById('base64converter-result').value).toBe(DECODE_SAMPLE_UTF8_TEXT);
+    expect(document.getElementById('base64converter-mode').value).toBe('decode');
+
+    fireEvent.click(document.getElementById('base64converter-preset-json'));
+    await flushEffects();
+    expect(document.getElementById('base64converter-result').value).toBe(DECODE_SAMPLE_JSON_TEXT);
+
+    fireEvent.click(document.getElementById('base64converter-preset-token'));
+    await flushEffects();
+    expect(document.getElementById('base64converter-result').value).toBe(DECODE_SAMPLE_TOKEN_TEXT);
+
+    const input = document.getElementById('base64converter-input');
+    input.value = `${DECODE_SAMPLE_UTF8_PAYLOAD.slice(0, 4)}\n${DECODE_SAMPLE_UTF8_PAYLOAD.slice(4)}`;
+    document.getElementById('base64converter-mode').value = 'decode';
+    fireEvent.click(document.getElementById('base64converter-convert'));
+    await flushEffects();
+
+    expect(document.getElementById('base64converter-status').textContent).toContain('spaces or line breaks');
+    expect(document.getElementById('base64converter-recovery').hidden).toBe(false);
+
+    fireEvent.click(document.getElementById('base64converter-fix-decode'));
+    await flushEffects();
+    expect(document.getElementById('base64converter-result').value).toBe(DECODE_SAMPLE_UTF8_TEXT);
+    expect(document.getElementById('base64converter-recovery').hidden).toBe(true);
+  });
+
   it('uses prerendered root fallback and throws if no root exists', async () => {
     document.body.innerHTML = '<div id="base64converter-tool"></div>';
     new Base64ConverterToolUI('#missing-root');
@@ -173,7 +215,7 @@ describe('Base64 Converter Preact runtime', () => {
     await flushEffects();
 
     expect(mountToolShell).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Base64 Converter'
+      title: 'Base64 Decode & Encode'
     }));
     expect(document.getElementById('base64converter-convert')).not.toBeNull();
     expect(window.base64ConverterInstance).toBeTruthy();

@@ -566,7 +566,8 @@ describe('Base64Converter UI (script.tsx)', () => {
             converter.processInput();
             
             expect(elements.result.textContent).toBe('');
-            expect(elements.status.textContent).toBe('Invalid base64 input');
+            expect(elements.status.textContent).toContain('Could not decode this Base64');
+            expect(elements.status.textContent).toContain('URL-safe');
             expect(elements.downloadDecodedButton.disabled).toBe(true);
         });
 

@@ -121,12 +121,13 @@ print(json.dumps({
     });
 
     it('keeps every FAQ answer self-contained and in parity with its structured-data answer', () => {
-        expect(FAQ_ITEMS).toHaveLength(7);
+        expect(FAQ_ITEMS).toHaveLength(8);
         expect(FAQ_ITEMS.map((item) => item.question)).toEqual(expect.arrayContaining([
             'How do I decode Base64 online?',
             'Why does my decoded text look garbled?',
             'Is Base64 encryption?',
-            'How do I convert an image to Base64?'
+            'How do I convert an image to Base64?',
+            'Why did Base64 decode fail?'
         ]));
 
         FAQ_ITEMS.forEach((item) => {
@@ -179,6 +180,15 @@ print(json.dumps({
         expect(jwtLink).not.toBeNull();
         expect(jwtLink!.textContent).toBe('JWT Decoder');
         expect(jwtLink!.getAttribute('href')).toBe(buildSiteHref('/jwt-decoder/'));
+
+        const jsonFormatterLink = articleRoot!.querySelector(`a[href="${buildSiteHref('/json-formatter/')}"]`);
+        expect(jsonFormatterLink).not.toBeNull();
+        expect(jsonFormatterLink!.textContent).toBe('JSON Formatter');
+        const textAnalyzerLink = articleRoot!.querySelector(`a[href="${buildSiteHref('/text-analyzer/')}"]`);
+        expect(textAnalyzerLink).not.toBeNull();
+        expect(textAnalyzerLink!.textContent).toBe('Text Analyzer');
+        expect(articleRoot!.textContent).toContain('Fix and decode');
+        expect(articleRoot!.textContent).toContain('processed here');
         const tutorialLink = urlSection.querySelector(`a[href="${BASE64_EXPLAINED.href}"]`);
         expect(tutorialLink).not.toBeNull();
         expect(tutorialLink!.textContent).toBe(BASE64_EXPLAINED.anchor);

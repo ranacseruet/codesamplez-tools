@@ -87,7 +87,7 @@ export const FAQ_ITEMS: ToolFaqItem[] = [
     ),
     createPlainTextFaqItem(
         'Does this tool send my data to a server?',
-        'No. The conversion happens entirely in the browser client-side. This means your input is not uploaded, which helps keep the workflow private.'
+        'Conversion runs in this browser. Tool input is processed here and is not uploaded. Analytics and ads on the site can use cookies; see the privacy policy.'
     ),
     createPlainTextFaqItem(
         'How do I decode Base64 online?',
@@ -104,6 +104,10 @@ export const FAQ_ITEMS: ToolFaqItem[] = [
     createPlainTextFaqItem(
         'How do I convert an image to Base64?',
         'Click Upload File, or drop the file on Input. Output is the bare Base64 payload. Input is replaced with a note that the file was uploaded and encoded, and the data: prefix is not kept. PNG, JPEG, GIF, WebP, BMP, and AVIF files at 15 MB or under also show a thumbnail with the type, size, and dimensions. SVG is not previewed. A file larger than 15 MB and up to 25 MB still encodes, and the caption says "Preview skipped: file is larger than 15 MB. Base64 output and Download are still available." A file over 25 MB shows a toast that it is too large to load (limit 25 MB) and is not encoded. To preview, paste data:image/png;base64, plus the payload, using the real image type, with Auto Detect or Decode.'
+    ),
+    createPlainTextFaqItem(
+        'Why did Base64 decode fail?',
+        'Decode fails when the payload still has spaces or line breaks inside it, when `=` padding is present but the wrong length, or when the string contains characters outside the Base64 alphabet. Leading and trailing whitespace is trimmed. If `=` padding is omitted, this page restores it. URL-safe `-` and `_` are accepted and mapped back to `+` and `/`. Use Fix and decode to strip internal whitespace and restore padding, then decode again.'
     )
 ];
 
@@ -113,10 +117,10 @@ export function Base64ConverterIntro(): JSX.Element {
             <div className="c-tool-article__content">
                 <h2 id="base64-converter-intro-heading" className="c-tool-article__eyebrow">About This Tool</h2>
                 <p className="c-tool-article__lead">
-                    Base64 Converter is a free online tool to quickly encode or decode text and files in Base64
-                    format. It is useful for developers who need to transform data to Base64 for embedding binary
-                    data in text form or decode Base64 back to original form. All processing is done in your browser
-                    for speed and privacy.
+                    Decode Base64 instantly in your browser, including UTF-8 and Unicode text and Base64URL
+                    payloads. You can also encode text or files to Base64. Sample buttons load a UTF-8 string, a
+                    JSON payload, or a Base64URL token so you can decode immediately. Input is processed in the
+                    browser.
                 </p>
             </div>
         </section>
@@ -134,10 +138,13 @@ export function Base64ConverterArticle(): JSX.Element {
                         Base64 encoding is a way to represent binary data like images or files in text form using only
                         64 ASCII characters. It is commonly used to embed images in HTML or CSS, include attachments in
                         emails, or store binary data in JSON. Developers use Base64 to ensure data remains intact when
-                        transmitted over text-only systems. JWT header and payload segments are Base64URL-encoded — use
-                        the <a href={buildSiteHref('/jwt-decoder/')}>JWT Decoder</a> to read them as JSON, or the{' '}
+                        transmitted over text-only systems. After you decode a JSON payload, format it with the{' '}
+                        <a href={buildSiteHref('/json-formatter/')}>JSON Formatter</a>. JWT header and payload
+                        segments are Base64URL-encoded — inspect those segments with the{' '}
+                        <a href={buildSiteHref('/jwt-decoder/')}>JWT Decoder</a>, or use the{' '}
                         <a href={buildSiteHref('/jwt-builder/')}>JWT Builder</a> when you need a signed token instead
-                        of raw encoding.
+                        of raw encoding. To count words or characters in decoded text, open the{' '}
+                        <a href={buildSiteHref('/text-analyzer/')}>Text Analyzer</a>.
                     </p>
                     <p>
                         Please refer to our more comprehensive{' '}
@@ -154,6 +161,7 @@ export function Base64ConverterArticle(): JSX.Element {
 
                 <ToolArticleSection id="base64-converter-features" title="Base64 Converter Tool Features">
                     <ul>
+                        <li><strong>Decode samples:</strong> one click loads UTF-8 text, Base64 JSON, or a Base64URL token payload and decodes it.</li>
                         <li><strong>Automatic Base64 detection:</strong> checks string length, validates the Base64 character set, checks padding, and confirms the payload decodes.</li>
                         <li><strong>Multiple encoding support:</strong> UTF-8, ASCII, ISO-8859-1, and UCS-2.</li>
                         <li><strong>File upload support:</strong> reads file content and automatically processes it.</li>
@@ -173,7 +181,7 @@ export function Base64ConverterArticle(): JSX.Element {
                 <ToolArticleSection id="base64-converter-how-to-use" title="How do I use this Base64 Converter tool?">
                     <h3>Basic Text Conversion</h3>
                     <ol>
-                        <li>Enter or paste your text in the input textarea.</li>
+                        <li>Enter or paste your text in the input textarea, or click a decode sample to load UTF-8 text, Base64 JSON, or a Base64URL token payload.</li>
                         <li>
                             Choose your preferred mode:
                             <ul>
@@ -419,13 +427,21 @@ export function Base64ConverterArticle(): JSX.Element {
                 </ToolArticleSection>
 
                 <ToolArticleSection id="base64-converter-error-handling" title="Error Handling">
-                    <p>The converter includes comprehensive error handling for:</p>
+                    <p>
+                        Decode errors stay on the page with a recovery action. Leading and trailing whitespace is
+                        trimmed. Spaces or line breaks inside the payload are not ignored, so a wrapped Base64
+                        string fails until those characters are removed. If the string has no <code>=</code>{' '}
+                        padding, this page restores it. Padding that is present but the wrong length still fails.
+                        URL-safe <code>-</code> and <code>_</code> are accepted and mapped back to <code>+</code>{' '}
+                        and <code>/</code>. Fix and decode strips internal whitespace and restores padding, then
+                        runs Decode again.
+                    </p>
+                    <p>The converter also reports:</p>
                     <ul>
-                        <li>Invalid Base64 strings with detailed validation feedback</li>
                         <li>Character encoding issues across ASCII, ISO-8859-1, UCS-2, and UTF-8 paths</li>
-                        <li>Memory-efficient processing of large files using a streaming approach</li>
-                        <li>Input validation for null, undefined, empty strings, and invalid encoding selections</li>
-                        <li>File operation problems such as read errors, file size limits, and unsupported file types</li>
+                        <li>Invalid Data URI input</li>
+                        <li>Empty input when Convert is clicked</li>
+                        <li>File read errors and the 25 MB upload limit</li>
                         <li>Clipboard operation failures</li>
                     </ul>
                 </ToolArticleSection>
