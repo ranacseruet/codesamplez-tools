@@ -2,6 +2,12 @@
 
 All notable changes to this tool are documented in this file.
 
+## [1.0.26] - 2026-12-23
+
+### JavaScript Minifier
+
+- Meta description now targets minify JS online, modern ES6+ JavaScript, byte and percent size savings, instant copy, and in-browser processing. The guide adds a Common JS Minification Pitfalls table and inline links to the CSS Minifier, Diff Checker, and JSON Formatter.
+
 ## [1.0.25] - 2026-12-22
 
 ### JavaScript Minifier

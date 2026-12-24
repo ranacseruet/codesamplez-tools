@@ -435,21 +435,30 @@ describe('tool document generation', () => {
         const html = generateToolDocument('js-minifier-tool');
         const tool = getToolById('js-minifier-tool');
         const document = new JSDOM(html).window.document;
-        const description = 'Minify or compress JavaScript online with this code minifier and see the size savings. It runs in your browser.';
+        const description = 'Minify JS online with this JS minifier. Handles modern ES6+ JavaScript, shows byte and percent size savings, and copies instantly. Runs in your browser.';
 
         expect(document.title).toBe('JavaScript Minifier – Minify JS Online | CodeSamplez');
         expect(document.title.length).toBeLessThanOrEqual(DOCUMENT_TITLE_MAX_LENGTH);
         expect(document.title.endsWith(' | CodeSamplez')).toBe(true);
         expect(document.querySelector('h1').textContent).toBe('JavaScript Minifier');
         expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(buildSiteHref('/js-minifier/'));
+        expect(tool.publicPath).toBe('/js-minifier/');
+        expect(tool.version).toBe('1.0.26');
         expect(tool.description).toBe(description);
+        expect(tool.description.length).toBe(152);
         expect(tool.description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX_LENGTH);
-        expect(description.length).toBeLessThanOrEqual(160);
+        expect(description.length).toBeGreaterThanOrEqual(150);
+        expect(description.length).toBeLessThanOrEqual(158);
         expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(description);
 
         expect(html).toContain('"@type":"FAQPage"');
         expect(html).toContain('JavaScript Minification Example');
         expect(html).toContain('How to Test Your Minified JavaScript');
+        expect(html).toContain('Common JS Minification Pitfalls &amp; Quick Checks');
+        expect(html).toContain('ASI / missing semicolons');
+        expect(html).toContain('eval / dynamic references');
+        expect(html).toContain('Global name mangling');
+        expect(html).toContain('Raw vs gzipped savings');
         expect(html).toContain('Minify vs. Compress (gzip/Brotli) vs. Obfuscate');
         expect(html).toContain('function calculateSum(a){let b=0;for(let c=0;c&lt;a.length;c++){b=b+a[c]}return b}const myNumbers=[1,2,3,4,5];const result=calculateSum(myNumbers);console.log(&quot;The sum is: &quot;+result);');
         expect(html).toContain('412 B');
@@ -465,6 +474,7 @@ describe('tool document generation', () => {
         expect(html).toContain('Minify stylesheets with the CSS Minifier. For JSON, open the JSON Formatter and choose the Minified indentation option.');
         expect(html).toContain(`href="${buildSiteHref('/css-minifier/')}"`);
         expect(html).toContain(`href="${buildSiteHref('/json-formatter/')}"`);
+        expect(html).toContain(`href="${buildSiteHref('/diff-checker/')}"`);
         expect(html).not.toContain('c-tool-tutorial__link');
         expect(html).toContain(`"isPartOf":{"@id":"${buildSiteHref('/js-minifier/')}#webpage"}`);
     });
